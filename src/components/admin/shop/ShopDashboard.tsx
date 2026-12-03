@@ -4,8 +4,9 @@ import CategoriesPanel from './CategoriesPanel'
 import ProductsPanel from './ProductsPanel'
 import OrdersPanel from './OrdersPanel'
 import CounterSalePanel from './CounterSalePanel'
+import TradeInsPanel from './TradeInsPanel'
 
-const TABS = ['produits', 'categories', 'commandes', 'comptoir'] as const
+const TABS = ['produits', 'categories', 'commandes', 'comptoir', 'reprises'] as const
 type Tab = (typeof TABS)[number]
 
 export default function ShopDashboard({ memberships }: { memberships: ShopMembership[] }) {
@@ -57,12 +58,19 @@ export default function ShopDashboard({ memberships }: { memberships: ShopMember
         >
           Comptoir
         </button>
+        <button
+          onClick={() => setTab('reprises')}
+          className={tab === 'reprises' ? 'border-b-2 border-blue-600 pb-2 font-medium' : 'pb-2 text-slate-500'}
+        >
+          Reprises
+        </button>
       </nav>
 
       {tab === 'produits' && <ProductsPanel shopId={shopId} />}
       {tab === 'categories' && <CategoriesPanel shopId={shopId} />}
       {tab === 'commandes' && <OrdersPanel shopId={shopId} />}
       {tab === 'comptoir' && <CounterSalePanel shopId={shopId} />}
+      {tab === 'reprises' && <TradeInsPanel shopId={shopId} />}
 
       {role === 'technicien' && (
         <p className="mt-4 text-sm text-amber-600">

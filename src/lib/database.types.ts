@@ -754,6 +754,9 @@ isOneToOne: false
             "create_shop":
 { Args: { "p_name": string,"p_owner_email": string,"p_shop_type": Database["public"]['Enums']["shop_type"],"p_slug": string }; Returns: string
                            },
+"is_active_shop":
+{ Args: { "p_shop_id": string }; Returns: boolean
+                           },
 "is_shop_member":
 { Args: { "p_shop_id": string }; Returns: boolean
                            },
@@ -784,6 +787,11 @@ isOneToOne: false
               "order_id": string,"order_token": string
             }[]
                            },
+"public_create_trade_in_request":
+{ Args: { "p_accessories"?: string,"p_battery_health_pct"?: number,"p_brand": string,"p_customer_name": string,"p_customer_phone": string,"p_desired_product_id"?: string,"p_device_condition"?: string,"p_model": string,"p_photo_paths"?: Json,"p_request_id": string,"p_shop_id": string,"p_storage_gb"?: number }; Returns: {
+              "request_id": string,"token": string
+            }[]
+                           },
 "public_get_order":
 { Args: { "p_token": string }; Returns: {
               "carrier_tracking_number": string,"created_at": string,"delivery_fee_da": number,"mode": Database["public"]['Enums']["order_mode"],"rejection_reason": string,"status": Database["public"]['Enums']["order_status"],"subtotal_da": number,"total_da": number,"wilaya_code": string
@@ -797,6 +805,11 @@ isOneToOne: false
 "public_get_shop":
 { Args: { "p_slug": string }; Returns: {
               "address": string,"banner_url": string,"default_locale": string,"facebook_url": string,"id": string,"instagram_url": string,"logo_url": string,"map_link": string,"min_free_delivery_da": number,"name": string,"phone": string,"primary_color": string,"shop_type": Database["public"]['Enums']["shop_type"],"slug": string,"whatsapp_phone": string
+            }[]
+                           },
+"public_get_trade_in_by_token":
+{ Args: { "p_token": string }; Returns: {
+              "brand": string,"created_at": string,"device_condition": string,"estimate_da": number,"estimate_valid_until": string,"model": string,"status": Database["public"]['Enums']["trade_in_status"],"storage_gb": number
             }[]
                            },
 "public_list_available_product_units":

@@ -94,5 +94,12 @@
 - [x] `npm run check` vert ; 404 revérifié dans le navigateur sur `/s/:slug/garantie`
 - [x] `0010_warranty_check.sql` appliquée en production
 
+## Phase 10 — Reprises / trade-ins (terminée)
+- [x] `0011_trade_ins.sql` : bucket de stockage privé `trade-in-photos` (images uniquement, 2 Mo max, aucune liste publique) ; policies `storage.objects` (upload par n'importe qui si le magasin est actif, lecture réservée au personnel du magasin via `is_shop_staff()`) ; RPC publique `public_create_trade_in_request()` (téléphone algérien validé, max 5 photos, limite de 3 demandes actives par téléphone+magasin) et `public_get_trade_in_by_token()` — appliquée en production
+- [x] pgTAP : soumission valide, téléphone non-algérien rejeté, plus de 5 photos rejeté, limite de demandes actives, suivi par jeton — 76/76 verts
+- [x] `/s/:slug/reprise` : formulaire public (marque/modèle/stockage/état/batterie/accessoires, produit souhaité via recherche, jusqu'à 5 photos compressées côté client à ~200 Ko via canvas, honeypot anti-bot) ; `/s/:slug/reprise/:token` : suivi (statut, estimation, validité)
+- [x] `TradeInsPanel`/`TradeInDetail` (espace magasin) : liste filtrable par statut, détail avec photos (URLs signées, le bucket n'étant pas public), réponse avec estimation (montant + validité) et changement de statut, lien WhatsApp
+- [x] `npm run check` vert (16/16 tests unitaires, build) ; 404 revérifié sur les deux nouvelles routes
+
 ## Prochaine étape
-Phase 10 : reprises (trade-ins).
+Phase 11 : réparations (fiches, statuts, étiquettes QR, suivi public, pièces).
