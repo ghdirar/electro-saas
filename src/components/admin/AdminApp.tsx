@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useSession } from '../../lib/supabase/useSession'
 import { supabase } from '../../lib/supabase/client'
 import SuperAdminShops from './SuperAdminShops'
+import ShopDashboard from './shop/ShopDashboard'
 
 export default function AdminApp() {
   const { loading, session, isSuperAdmin, memberships } = useSession()
@@ -29,12 +30,7 @@ export default function AdminApp() {
     return (
       <div>
         <TopBar email={session.user.email ?? ''} />
-        <div className="mx-auto max-w-4xl px-4 py-8">
-          <h1 className="text-xl font-bold text-slate-900">Tableau de bord</h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Rôle : {memberships[0].role} — le reste de l'espace magasin arrive dans une prochaine phase.
-          </p>
-        </div>
+        <ShopDashboard memberships={memberships} />
       </div>
     )
   }

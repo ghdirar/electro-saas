@@ -4,6 +4,8 @@ import { supabase } from './client'
 
 export type ShopMembership = {
   shop_id: string
+  shop_slug: string
+  shop_name: string
   role: 'owner' | 'manager' | 'vendeur' | 'technicien'
 }
 
@@ -34,7 +36,7 @@ export function useSession(): SessionInfo {
 
       const [superAdminResult, membershipsResult] = await Promise.all([
         supabase.from('super_admins').select('user_id').eq('user_id', session.user.id).maybeSingle(),
-        supabase.from('shop_members').select('shop_id, role').eq('user_id', session.user.id),
+        supabase.rpc('my_shop_memberships'),
       ])
 
       if (cancelled) return

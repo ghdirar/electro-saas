@@ -38,5 +38,15 @@
 - [x] `npm run check` (typecheck + test + build) vert ; page de connexion et redirection `/admin` → `/admin/login` vérifiées dans le navigateur
 - [ ] Test de bout en bout de l'inscription réelle (email + mot de passe) non vérifié dans le navigateur contre le projet Supabase de production : le classifieur de sécurité a bloqué un essai avec l'email réel de l'utilisateur (évite l'envoi d'un email de confirmation sans accord explicite), et Supabase rejette les domaines de test factices (`example.test`) comme invalides. La logique est néanmoins validée côté base par les tests pgTAP (mêmes RPC). À vérifier manuellement par l'utilisateur si besoin.
 
+## Phase 4 — Catalogue (terminée)
+- [x] `0005_seed_brands.sql` : ~13 marques globales de base ; appliqué en production
+- [x] `src/lib/csv.ts` (parse/stringify CSV maison, sans dépendance) + tests unitaires (5/5 verts)
+- [x] Espace magasin (`/admin` pour un membre de magasin) : onglets Produits / Catégories, sélecteur de magasin si plusieurs
+- [x] Catégories : activer/désactiver les catégories globales vendues par le magasin (`shop_categories`)
+- [x] Produits : liste, créer/modifier (formulaire complet), supprimer (confirmation), variantes stockage/RAM/couleur/prix/stock pour le neuf/reconditionné
+- [x] Export CSV (téléchargement via clic d'ancre synthétique) et import CSV (upsert par slug, erreurs de ligne remontées)
+- [x] `npm run check` vert (9/9 tests unitaires, build) ; pgTAP toujours 23/23 ; redirection `/admin` → `/admin/login` revérifiée dans le navigateur après l'ajout des nouveaux composants
+- [ ] Occasion/IMEI (`product_units`) : hors scope, prévu Phase 5
+
 ## Prochaine étape
-Phase 4 : catalogue (produits, catégories/marques actives par magasin, variantes, import/export CSV).
+Phase 5 : stock occasion à l'unité (IMEI, validation Luhn, grade, état de la batterie).
