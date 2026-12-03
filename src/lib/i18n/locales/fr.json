@@ -1,0 +1,12 @@
+{
+  "common": {
+    "appName": "Electro SaaS",
+    "loading": "Chargement…",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "save": "Enregistrer",
+    "back": "Retour",
+    "next": "Suivant",
+    "language": "Langue"
+  }
+}
