@@ -72,8 +72,9 @@ export default function RepairRequestForm({ shopId, shopSlug }: { shopId: string
       />
 
       <div>
-        <label className="block text-sm font-medium">Nom</label>
+        <label htmlFor="repair-name" className="block text-sm font-medium">Nom</label>
         <input
+          id="repair-name"
           required
           value={customerName}
           onChange={(e) => setCustomerName(e.target.value)}
@@ -81,8 +82,9 @@ export default function RepairRequestForm({ shopId, shopSlug }: { shopId: string
         />
       </div>
       <div>
-        <label className="block text-sm font-medium">Téléphone</label>
+        <label htmlFor="repair-phone" className="block text-sm font-medium">Téléphone</label>
         <input
+          id="repair-phone"
           required
           value={customerPhone}
           onChange={(e) => setCustomerPhone(e.target.value)}
@@ -92,8 +94,9 @@ export default function RepairRequestForm({ shopId, shopSlug }: { shopId: string
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-sm font-medium">Marque</label>
+          <label htmlFor="repair-brand" className="block text-sm font-medium">Marque</label>
           <input
+            id="repair-brand"
             required
             value={deviceBrand}
             onChange={(e) => setDeviceBrand(e.target.value)}
@@ -101,8 +104,9 @@ export default function RepairRequestForm({ shopId, shopSlug }: { shopId: string
           />
         </div>
         <div>
-          <label className="block text-sm font-medium">Modèle</label>
+          <label htmlFor="repair-model" className="block text-sm font-medium">Modèle</label>
           <input
+            id="repair-model"
             required
             value={deviceModel}
             onChange={(e) => setDeviceModel(e.target.value)}
@@ -111,8 +115,9 @@ export default function RepairRequestForm({ shopId, shopSlug }: { shopId: string
         </div>
       </div>
       <div>
-        <label className="block text-sm font-medium">Panne décrite</label>
+        <label htmlFor="repair-issue" className="block text-sm font-medium">Panne décrite</label>
         <textarea
+          id="repair-issue"
           required
           value={issueDescription}
           onChange={(e) => setIssueDescription(e.target.value)}
@@ -121,8 +126,9 @@ export default function RepairRequestForm({ shopId, shopSlug }: { shopId: string
         />
       </div>
       <div>
-        <label className="block text-sm font-medium">Date souhaitée (optionnel)</label>
+        <label htmlFor="repair-date" className="block text-sm font-medium">Date souhaitée (optionnel)</label>
         <input
+          id="repair-date"
           type="date"
           value={requestedDate}
           onChange={(e) => setRequestedDate(e.target.value)}

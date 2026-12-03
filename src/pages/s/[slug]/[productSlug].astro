@@ -65,6 +65,22 @@ const jsonLd = {
 		<meta name="viewport" content="width=device-width" />
 		<title>{product.name} — {shop.name}</title>
 		<meta name="description" content={description ?? product.name} />
+		<link rel="canonical" href={productUrl} />
+		<link rel="alternate" hreflang="fr" href={productUrl} />
+		<link rel="alternate" hreflang="ar" href={productUrl} />
+
+		<meta property="og:type" content="product" />
+		<meta property="og:title" content={product.name} />
+		<meta property="og:description" content={description ?? product.name} />
+		<meta property="og:url" content={productUrl} />
+		<meta property="product:price:amount" content={String(product.base_price_da)} />
+		<meta property="product:price:currency" content="DZD" />
+		{images?.[0] && <meta property="og:image" content={images[0].url} />}
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={product.name} />
+		<meta name="twitter:description" content={description ?? product.name} />
+		{images?.[0] && <meta name="twitter:image" content={images[0].url} />}
+
 		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 	</head>
 	<body class="min-h-screen bg-slate-50 text-slate-900">

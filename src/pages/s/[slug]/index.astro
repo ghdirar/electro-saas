@@ -21,6 +21,19 @@ const [{ data: categories }, { data: products }] = await Promise.all([
 
 const locale = shop.default_locale as Locale
 const dir = dirFor(locale)
+
+const canonicalUrl = new URL(`/s/${shop.slug}`, Astro.url.origin).toString()
+const description = `Catalogue en ligne de ${shop.name}`
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: shop.name,
+  image: shop.logo_url ?? undefined,
+  address: shop.address ?? undefined,
+  telephone: shop.phone ?? undefined,
+  url: canonicalUrl,
+}
 ---
 
 <html lang={locale} dir={dir}>
@@ -28,7 +41,22 @@ const dir = dirFor(locale)
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
 		<title>{shop.name}</title>
-		<meta name="description" content={`Catalogue en ligne de ${shop.name}`} />
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonicalUrl} />
+		<link rel="alternate" hreflang="fr" href={canonicalUrl} />
+		<link rel="alternate" hreflang="ar" href={canonicalUrl} />
+		<link rel="sitemap" type="application/xml" href={`/s/${shop.slug}/sitemap.xml`} />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={shop.name} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonicalUrl} />
+		{shop.logo_url && <meta property="og:image" content={shop.logo_url} />}
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:title" content={shop.name} />
+		<meta name="twitter:description" content={description} />
+
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 	</head>
 	<body class="min-h-screen bg-slate-50 text-slate-900">
 		<header class="px-4 py-6 text-white" style={{ backgroundColor: shop.primary_color }}>

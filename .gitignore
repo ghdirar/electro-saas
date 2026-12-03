@@ -37,3 +37,6 @@ worker-configuration.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# database backups (real customer data, never committed)
+/backups/

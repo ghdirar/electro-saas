@@ -13,11 +13,12 @@
     "generate-types": "wrangler types",
     "typecheck": "astro check",
     "test": "vitest run",
-    "e2e": "playwright test",
+    "e2e": "node scripts/run-e2e.mjs",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
     "load-test": "node scripts/load-test-oversell.mjs",
+    "backup": "node scripts/backup.mjs",
     "check": "npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {

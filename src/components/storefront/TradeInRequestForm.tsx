@@ -118,8 +118,9 @@ export default function TradeInRequestForm({ shopId, shopSlug }: { shopId: strin
       />
 
       <div>
-        <label className="block text-sm font-medium">Nom</label>
+        <label htmlFor="trade-in-name" className="block text-sm font-medium">Nom</label>
         <input
+          id="trade-in-name"
           required
           value={customerName}
           onChange={(e) => setCustomerName(e.target.value)}
@@ -127,8 +128,9 @@ export default function TradeInRequestForm({ shopId, shopSlug }: { shopId: strin
         />
       </div>
       <div>
-        <label className="block text-sm font-medium">Téléphone</label>
+        <label htmlFor="trade-in-phone" className="block text-sm font-medium">Téléphone</label>
         <input
+          id="trade-in-phone"
           required
           value={customerPhone}
           onChange={(e) => setCustomerPhone(e.target.value)}
@@ -138,8 +140,9 @@ export default function TradeInRequestForm({ shopId, shopSlug }: { shopId: strin
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-sm font-medium">Marque</label>
+          <label htmlFor="trade-in-brand" className="block text-sm font-medium">Marque</label>
           <input
+            id="trade-in-brand"
             required
             value={brand}
             onChange={(e) => setBrand(e.target.value)}
@@ -147,8 +150,9 @@ export default function TradeInRequestForm({ shopId, shopSlug }: { shopId: strin
           />
         </div>
         <div>
-          <label className="block text-sm font-medium">Modèle</label>
+          <label htmlFor="trade-in-model" className="block text-sm font-medium">Modèle</label>
           <input
+            id="trade-in-model"
             required
             value={model}
             onChange={(e) => setModel(e.target.value)}
@@ -158,8 +162,9 @@ export default function TradeInRequestForm({ shopId, shopSlug }: { shopId: strin
       </div>
       <div className="grid grid-cols-3 gap-3">
         <div>
-          <label className="block text-sm font-medium">Stockage (Go)</label>
+          <label htmlFor="trade-in-storage" className="block text-sm font-medium">Stockage (Go)</label>
           <input
+            id="trade-in-storage"
             type="number"
             value={storageGb}
             onChange={(e) => setStorageGb(e.target.value)}
@@ -167,8 +172,9 @@ export default function TradeInRequestForm({ shopId, shopSlug }: { shopId: strin
           />
         </div>
         <div>
-          <label className="block text-sm font-medium">État</label>
+          <label htmlFor="trade-in-condition" className="block text-sm font-medium">État</label>
           <select
+            id="trade-in-condition"
             value={deviceCondition}
             onChange={(e) => setDeviceCondition(e.target.value)}
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
@@ -180,8 +186,9 @@ export default function TradeInRequestForm({ shopId, shopSlug }: { shopId: strin
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium">Batterie (%)</label>
+          <label htmlFor="trade-in-battery" className="block text-sm font-medium">Batterie (%)</label>
           <input
+            id="trade-in-battery"
             type="number"
             min={0}
             max={100}
@@ -192,8 +199,9 @@ export default function TradeInRequestForm({ shopId, shopSlug }: { shopId: strin
         </div>
       </div>
       <div>
-        <label className="block text-sm font-medium">Accessoires inclus</label>
+        <label htmlFor="trade-in-accessories" className="block text-sm font-medium">Accessoires inclus</label>
         <input
+          id="trade-in-accessories"
           value={accessories}
           onChange={(e) => setAccessories(e.target.value)}
           className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
@@ -201,8 +209,9 @@ export default function TradeInRequestForm({ shopId, shopSlug }: { shopId: strin
       </div>
 
       <div>
-        <label className="block text-sm font-medium">Produit souhaité (optionnel)</label>
+        <label htmlFor="trade-in-product" className="block text-sm font-medium">Produit souhaité (optionnel)</label>
         <input
+          id="trade-in-product"
           value={desiredProduct ? desiredProduct.name : productSearch}
           onChange={(e) => searchProducts(e.target.value)}
           placeholder="Rechercher un produit du magasin…"

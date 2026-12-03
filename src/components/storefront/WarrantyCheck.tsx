@@ -47,8 +47,9 @@ export default function WarrantyCheck({ shopId }: { shopId: string }) {
         aria-hidden="true"
       />
       <div>
-        <label className="block text-sm font-medium">IMEI ou numéro de série</label>
+        <label htmlFor="warranty-imei" className="block text-sm font-medium">IMEI ou numéro de série</label>
         <input
+          id="warranty-imei"
           required
           maxLength={40}
           value={imei}
@@ -57,8 +58,9 @@ export default function WarrantyCheck({ shopId }: { shopId: string }) {
         />
       </div>
       <div>
-        <label className="block text-sm font-medium">Téléphone</label>
+        <label htmlFor="warranty-phone" className="block text-sm font-medium">Téléphone</label>
         <input
+          id="warranty-phone"
           required
           maxLength={20}
           value={phone}

@@ -28,6 +28,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # e2e now covers storefront/checkout journeys against the demo seed
+      # (supabase/seed.sql), so the local stack must be up first - `npm run
+      # e2e` itself runs `supabase db reset` to (re)apply it before each run.
+      - run: npx supabase start
       - run: npm run e2e
         env:
           CI: true
