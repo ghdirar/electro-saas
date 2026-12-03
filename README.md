@@ -2,7 +2,7 @@
 
 Plateforme multi-magasins (SaaS) pour commerces d'électronique en Algérie : vitrine publique par magasin, vente de neuf/occasion/accessoires, commandes avec livraison ou retrait, reprise d'anciens appareils, réparations, vente au comptoir avec reçus et garanties imprimables, statistiques et espace super admin.
 
-Stack : Astro (SSR) + React (îlots `client:load`) + Tailwind v4, Supabase (Postgres + RLS + Auth + Storage), déployé sur Cloudflare Pages (adaptateur `@astrojs/cloudflare`).
+Stack : Astro (SSR) + React (îlots `client:load`) + Tailwind v4, Supabase (Postgres + RLS + Auth + Storage), déployé sur un **Cloudflare Worker** (adaptateur `@astrojs/cloudflare`, plateforme unifiée Workers avec assets statiques — pas l'ancien Cloudflare Pages avec intégration Git depuis le tableau de bord).
 
 ## Installation
 
@@ -54,22 +54,28 @@ npx supabase db push --remote
 
 **Toujours tester une migration en local (`npm run db:reset` + `npm run db:test`) avant de l'appliquer en production.**
 
-### 2. Cloudflare Pages
+### 2. Cloudflare Worker
 
-Dans le tableau de bord Cloudflare Pages, connectez le dépôt GitHub et configurez :
+Ce projet utilise l'adaptateur `@astrojs/cloudflare` en mode **Worker** (`wrangler.jsonc` à la racine), pas l'ancien Cloudflare Pages. Il n'y a donc pas de tableau de bord "Connecter un dépôt Git" à utiliser : le déploiement se fait par `wrangler deploy` (CLI, authentifié en local avec `npx wrangler login`) ou — recommandé — automatiquement depuis GitHub Actions (voir ci-dessous).
 
-| Paramètre | Valeur |
-| --- | --- |
-| Commande de build | `npm run build` |
-| Dossier de sortie | `dist` |
-| Variables d'environnement (Production) | `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` |
-| Version de Node | 22 |
+```bash
+npm run build     # lit .env.local (production) et inline PUBLIC_* dans le bundle
+npx wrangler deploy
+```
 
-Cloudflare détecte automatiquement l'adaptateur `@astrojs/cloudflare` (sortie `server`, Worker + assets statiques). Les en-têtes de sécurité (`public/_headers`) et les règles de cache (`/_astro/*` immuable, générée automatiquement par l'adaptateur) sont appliqués tels quels par Cloudflare Pages, aucune configuration supplémentaire requise.
+Les variables `PUBLIC_SUPABASE_URL`/`PUBLIC_SUPABASE_ANON_KEY` sont **inlinées au build** par Vite (Astro) : il n'y a rien à configurer côté Worker lui-même, juste s'assurer qu'elles sont correctes au moment du `npm run build` qui précède le déploiement. Les en-têtes de sécurité (`public/_headers`) et le cache immuable `/_astro/*` (généré automatiquement par l'adaptateur) sont servis tels quels par la plateforme Workers.
+
+Premier déploiement : le nom du Worker (`name` dans `wrangler.jsonc`, actuellement `electro-saas`) détermine son URL (`https://electro-saas.<ton-sous-domaine>.workers.dev`) ; un domaine personnalisé se configure ensuite dans le tableau de bord Cloudflare (Workers & Pages → le Worker → Domaines et routes).
 
 ### 3. GitHub Actions
 
-- **`ci.yml`** : à chaque push/PR sur `main`, lance `npm run check` puis la suite e2e complète (démarre sa propre stack Supabase locale dans le runner).
+- **`ci.yml`** : à chaque push/PR sur `main`, lance `npm run check` puis la suite e2e complète (démarre sa propre stack Supabase locale dans le runner) ; sur un push sur `main` (pas une PR), un job `deploy` supplémentaire construit le site et le déploie automatiquement avec `wrangler deploy` (`cloudflare/wrangler-action`). C'est l'équivalent, pour un Worker, de l'intégration Git qu'offre Cloudflare Pages dans son tableau de bord — mais entièrement piloté par CI, sans flux OAuth interactif à autoriser.
+
+  Secrets de dépôt nécessaires pour ce job (Settings → Secrets and variables → Actions) :
+  - `CLOUDFLARE_API_TOKEN` : un jeton créé sur [dash.cloudflare.com/profile/api-tokens](https://dash.cloudflare.com/profile/api-tokens) → *Create Token* → modèle **Edit Cloudflare Workers** (ou permissions personnalisées minimales : Account → Workers Scripts → Edit, Account → Workers KV Storage → Edit). Ne jamais utiliser un jeton avec des permissions plus larges que nécessaire.
+  - `CLOUDFLARE_ACCOUNT_ID` : visible dans le tableau de bord Cloudflare (barre latérale, ou `npx wrangler whoami`).
+  - `SUPABASE_URL`/`SUPABASE_ANON_KEY` : déjà utilisés par `keep-alive.yml` — réutilisés ici pour fournir les mêmes valeurs à `npm run build` (ce sont les variables `PUBLIC_*` que l'app utilise en production, pas des secrets au sens strict puisque la clé est la clé publique `anon`).
+
 - **`keep-alive.yml`** : ping la stack de production tous les 3 jours pour éviter la mise en pause automatique du plan gratuit Supabase après une semaine d'inactivité (nécessite les secrets de dépôt `SUPABASE_URL`/`SUPABASE_ANON_KEY`).
 
 ## Créer un magasin
