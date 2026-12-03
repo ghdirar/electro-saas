@@ -48,5 +48,12 @@
 - [x] `npm run check` vert (9/9 tests unitaires, build) ; pgTAP toujours 23/23 ; redirection `/admin` → `/admin/login` revérifiée dans le navigateur après l'ajout des nouveaux composants
 - [ ] Occasion/IMEI (`product_units`) : hors scope, prévu Phase 5
 
+## Phase 5 — Stock occasion / IMEI (terminée)
+- [x] `0006_imei_stock.sql` : `is_valid_imei()` (format + Luhn) en contrainte `check` sur `product_units.imei` ; trigger `log_product_unit_stock_movement()` qui journalise automatiquement dans `stock_movements` (`entree` à la création, `vente`/`ajustement` au changement de statut vers/depuis `vendu`) — appliqué en production
+- [x] `src/lib/imei.ts` (même calcul Luhn côté client, pour un retour immédiat) + 4 tests unitaires
+- [x] pgTAP : IMEI valide/invalide, contrainte respectée, mouvements de stock journalisés — 32/32 verts (`00_setup` + `01_rls_isolation` + `02_super_admin_rpcs` + `03_imei_stock`)
+- [x] `UnitsEditor` : ajouter une unité (IMEI, grade, batterie, prix), changer son statut (en stock / réservé / vendu), supprimer (confirmation) — affiché à la place des variantes quand le produit est en condition "occasion"
+- [x] `npm run check` vert (13/13 tests unitaires, build)
+
 ## Prochaine étape
-Phase 5 : stock occasion à l'unité (IMEI, validation Luhn, grade, état de la batterie).
+Phase 6 : vitrine publique (SEO, Astro SSR, thème par magasin).

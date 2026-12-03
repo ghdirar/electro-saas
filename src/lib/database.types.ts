@@ -743,6 +743,9 @@ isOneToOne: false
 "is_super_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"is_valid_imei":
+{ Args: { "p_imei": string }; Returns: boolean
+                           },
 "my_shop_memberships":
 { Args: Record<PropertyKey, never>; Returns: {
               "role": Database["public"]['Enums']["shop_member_role"],"shop_id": string,"shop_name": string,"shop_slug": string

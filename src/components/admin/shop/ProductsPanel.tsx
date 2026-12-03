@@ -3,6 +3,7 @@ import { supabase } from '../../../lib/supabase/client'
 import type { Database } from '../../../lib/database.types'
 import ProductForm from './ProductForm'
 import VariantsEditor from './VariantsEditor'
+import UnitsEditor from './UnitsEditor'
 import { downloadCsv, importProductsCsv, productsToCsv } from './productCsv'
 
 type Product = Database['public']['Tables']['products']['Row']
@@ -85,6 +86,9 @@ export default function ProductsPanel({ shopId }: { shopId: string }) {
           }}
         />
         {editing !== 'new' && product?.condition !== 'occasion' && <VariantsEditor productId={product!.id} />}
+        {editing !== 'new' && product?.condition === 'occasion' && (
+          <UnitsEditor shopId={shopId} productId={product!.id} />
+        )}
         <button onClick={() => setEditing(null)} className="mt-3 text-sm text-slate-500 underline">
           ← Retour à la liste
         </button>
