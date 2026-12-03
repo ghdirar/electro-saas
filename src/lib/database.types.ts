@@ -751,6 +751,39 @@ isOneToOne: false
               "role": Database["public"]['Enums']["shop_member_role"],"shop_id": string,"shop_name": string,"shop_slug": string
             }[]
                            },
+"public_count_available_units":
+{ Args: { "p_product_id": string }; Returns: number
+                           },
+"public_get_product":
+{ Args: { "p_shop_id": string,"p_slug": string }; Returns: {
+              "base_price_da": number,"brand_name": string,"category_name_fr": string,"compare_at_price_da": number,"condition": Database["public"]['Enums']["product_condition"],"description_ar": string,"description_fr": string,"id": string,"name": string,"slug": string,"specs": Json,"warranty_months": number
+            }[]
+                           },
+"public_get_shop":
+{ Args: { "p_slug": string }; Returns: {
+              "address": string,"banner_url": string,"default_locale": string,"facebook_url": string,"id": string,"instagram_url": string,"logo_url": string,"map_link": string,"min_free_delivery_da": number,"name": string,"phone": string,"primary_color": string,"shop_type": Database["public"]['Enums']["shop_type"],"slug": string,"whatsapp_phone": string
+            }[]
+                           },
+"public_list_categories":
+{ Args: { "p_shop_id": string }; Returns: {
+              "id": string,"name_ar": string,"name_fr": string,"slug": string,"sort_order": number
+            }[]
+                           },
+"public_list_product_images":
+{ Args: { "p_product_id": string }; Returns: {
+              "alt_text": string,"url": string
+            }[]
+                           },
+"public_list_product_variants":
+{ Args: { "p_product_id": string }; Returns: {
+              "color": string,"compare_at_price_da": number,"id": string,"in_stock": boolean,"price_da": number,"ram_gb": number,"storage_gb": number
+            }[]
+                           },
+"public_list_products":
+{ Args: { "p_category_slug"?: string,"p_search"?: string,"p_shop_id": string }; Returns: {
+              "brand_name": string,"category_name_fr": string,"category_slug": string,"compare_at_price_da": number,"condition": Database["public"]['Enums']["product_condition"],"description_ar": string,"description_fr": string,"display_price_da": number,"id": string,"image_url": string,"in_stock": boolean,"is_featured": boolean,"name": string,"slug": string
+            }[]
+                           },
 "record_subscription_payment":
 { Args: { "p_amount_da"?: number,"p_note"?: string,"p_paid_until": string,"p_shop_id": string }; Returns: undefined
                            },

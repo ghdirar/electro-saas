@@ -1,0 +1,113 @@
+---
+import '../../../styles/global.css'
+import { supabase } from '../../../lib/supabase/client'
+import { dirFor, type Locale } from '../../../lib/i18n'
+
+const { slug, productSlug } = Astro.params
+
+const { data: shops } = await supabase.rpc('public_get_shop', { p_slug: slug ?? '' })
+const shop = shops?.[0]
+if (!shop) {
+  return new Response('Magasin introuvable', { status: 404 })
+}
+
+const { data: products } = await supabase.rpc('public_get_product', {
+  p_shop_id: shop.id,
+  p_slug: productSlug ?? '',
+})
+const product = products?.[0]
+if (!product) {
+  return new Response('Produit introuvable', { status: 404 })
+}
+
+const [{ data: variants }, { data: images }, { data: availableUnits }] = await Promise.all([
+  supabase.rpc('public_list_product_variants', { p_product_id: product.id }),
+  supabase.rpc('public_list_product_images', { p_product_id: product.id }),
+  supabase.rpc('public_count_available_units', { p_product_id: product.id }),
+])
+
+const locale = shop.default_locale as Locale
+const dir = dirFor(locale)
+const description = locale === 'ar' ? product.description_ar : product.description_fr
+const inStock = product.condition === 'occasion' ? (availableUnits ?? 0) > 0 : true
+
+const whatsappMessage = encodeURIComponent(`Bonjour, le produit "${product.name}" est-il disponible ?`)
+const whatsappUrl = shop.whatsapp_phone
+  ? `https://wa.me/${shop.whatsapp_phone.replace(/\D/g, '')}?text=${whatsappMessage}`
+  : null
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: product.name,
+  description: description ?? product.name,
+  brand: product.brand_name ?? undefined,
+  offers: {
+    '@type': 'Offer',
+    price: product.base_price_da,
+    priceCurrency: 'DZD',
+    availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+  },
+}
+---
+
+<html lang={locale} dir={dir}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<title>{product.name} — {shop.name}</title>
+		<meta name="description" content={description ?? product.name} />
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+	</head>
+	<body class="min-h-screen bg-slate-50 text-slate-900">
+		<a href={`/s/${shop.slug}`} class="block px-4 py-3 text-sm text-slate-500">← {shop.name}</a>
+		<main class="mx-auto max-w-2xl px-4 pb-10">
+			{images?.[0] ? (
+				<img src={images[0].url} alt={images[0].alt_text ?? product.name} class="mb-4 w-full rounded-lg" />
+			) : (
+				<div class="mb-4 aspect-video w-full rounded-lg bg-slate-100" />
+			)}
+
+			<h1 class="text-xl font-bold">{product.name}</h1>
+			<p class="mt-1 text-sm text-slate-500">
+				{product.category_name_fr}
+				{product.brand_name && ` · ${product.brand_name}`}
+			</p>
+			<p class="mt-3 text-2xl font-bold">{product.base_price_da} DA</p>
+			{product.warranty_months > 0 && (
+				<p class="text-sm text-slate-500">Garantie {product.warranty_months} mois</p>
+			)}
+			{!inStock && <p class="mt-1 text-sm font-medium text-red-600">Rupture de stock</p>}
+			{description && <p class="mt-4 whitespace-pre-line text-sm">{description}</p>}
+
+			{variants && variants.length > 0 && (
+				<ul class="mt-4 space-y-1 text-sm">
+					{variants.map((v) => (
+						<li class={v.in_stock ? '' : 'text-slate-400 line-through'}>
+							{[v.storage_gb && `${v.storage_gb} Go`, v.ram_gb && `${v.ram_gb} Go RAM`, v.color]
+								.filter(Boolean)
+								.join(' · ')}
+							{' — '}
+							{v.price_da} DA
+						</li>
+					))}
+				</ul>
+			)}
+
+			{product.condition === 'occasion' && (
+				<p class="mt-2 text-sm text-slate-500">{availableUnits ?? 0} unité(s) disponible(s)</p>
+			)}
+
+			{whatsappUrl && (
+				<a
+					href={whatsappUrl}
+					target="_blank"
+					rel="noopener"
+					class="mt-6 inline-block rounded-md bg-green-600 px-5 py-3 text-sm font-medium text-white"
+				>
+					Commander via WhatsApp
+				</a>
+			)}
+		</main>
+	</body>
+</html>

@@ -1,0 +1,72 @@
+---
+import '../../../styles/global.css'
+import { supabase } from '../../../lib/supabase/client'
+import { dirFor, type Locale } from '../../../lib/i18n'
+
+const { slug } = Astro.params
+
+const { data: shops } = await supabase.rpc('public_get_shop', { p_slug: slug ?? '' })
+const shop = shops?.[0]
+
+if (!shop) {
+  return new Response('Magasin introuvable', { status: 404 })
+}
+
+const categorySlug = Astro.url.searchParams.get('categorie') ?? undefined
+
+const [{ data: categories }, { data: products }] = await Promise.all([
+  supabase.rpc('public_list_categories', { p_shop_id: shop.id }),
+  supabase.rpc('public_list_products', { p_shop_id: shop.id, p_category_slug: categorySlug }),
+])
+
+const locale = shop.default_locale as Locale
+const dir = dirFor(locale)
+---
+
+<html lang={locale} dir={dir}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<title>{shop.name}</title>
+		<meta name="description" content={`Catalogue en ligne de ${shop.name}`} />
+	</head>
+	<body class="min-h-screen bg-slate-50 text-slate-900">
+		<header class="px-4 py-6 text-white" style={{ backgroundColor: shop.primary_color }}>
+			{shop.logo_url && <img src={shop.logo_url} alt={shop.name} class="mb-2 h-12" />}
+			<h1 class="text-2xl font-bold">{shop.name}</h1>
+			{shop.address && <p class="mt-1 text-sm opacity-90">{shop.address}</p>}
+		</header>
+
+		<nav class="flex gap-3 overflow-x-auto border-b border-slate-200 px-4 py-3 text-sm">
+			<a href={`/s/${shop.slug}`} class={!categorySlug ? 'font-medium text-blue-600' : 'text-slate-500'}>
+				Tout
+			</a>
+			{categories?.map((c) => (
+				<a
+					href={`/s/${shop.slug}?categorie=${c.slug}`}
+					class={categorySlug === c.slug ? 'whitespace-nowrap font-medium text-blue-600' : 'whitespace-nowrap text-slate-500'}
+				>
+					{locale === 'ar' ? c.name_ar : c.name_fr}
+				</a>
+			))}
+		</nav>
+
+		<main class="grid grid-cols-2 gap-4 px-4 py-6 sm:grid-cols-3">
+			{products?.map((p) => (
+				<a href={`/s/${shop.slug}/${p.slug}`} class="rounded-lg border border-slate-200 bg-white p-3">
+					{p.image_url ? (
+						<img src={p.image_url} alt={p.name} class="mb-2 aspect-square w-full rounded-md object-cover" />
+					) : (
+						<div class="mb-2 aspect-square w-full rounded-md bg-slate-100" />
+					)}
+					<p class="text-sm font-medium">{p.name}</p>
+					<p class="text-sm text-slate-500">{p.display_price_da} DA</p>
+					{!p.in_stock && <p class="text-xs text-red-600">Rupture de stock</p>}
+				</a>
+			))}
+			{products?.length === 0 && (
+				<p class="col-span-full py-10 text-center text-slate-400">Aucun produit publié pour l'instant.</p>
+			)}
+		</main>
+	</body>
+</html>

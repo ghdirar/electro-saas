@@ -55,5 +55,14 @@
 - [x] `UnitsEditor` : ajouter une unité (IMEI, grade, batterie, prix), changer son statut (en stock / réservé / vendu), supprimer (confirmation) — affiché à la place des variantes quand le produit est en condition "occasion"
 - [x] `npm run check` vert (13/13 tests unitaires, build)
 
+## Phase 6 — Vitrine publique (terminée)
+- [x] `astro.config.mjs` passé en `output: 'server'` (SSR partout, requis pour des pages dynamiques par magasin)
+- [x] `0007_public_storefront.sql` : 7 RPC publiques `SECURITY DEFINER` (magasin, catégories actives, liste produits, détail produit, variantes, images, unités disponibles), `grant execute` à `anon` uniquement (aucun grant de table) — appliqué en production
+- [x] pgTAP : visiteur anonyme voit un magasin actif/produit publié, ne voit plus un magasin suspendu/produit dépublié, la RPC de liste ne référence jamais l'IMEI — 38/38 verts
+- [x] `/s/:slug` (page magasin : en-tête thémé par `primary_color`/logo, navigation par catégorie, grille produits, 404 si magasin inconnu/suspendu)
+- [x] `/s/:slug/:productSlug` (fiche produit : description, variantes, garantie, stock occasion, JSON-LD `Product` pour le SEO, bouton "Commander via WhatsApp")
+- [x] `npm run check` vert (build en mode `server` confirmé) ; 404 vérifié dans le navigateur contre la base de production (aucun magasin réel créé pour l'instant, donc 404 attendu et correct)
+- [ ] Recherche plein texte et panier/commande : hors scope (Phase 7)
+
 ## Prochaine étape
-Phase 6 : vitrine publique (SEO, Astro SSR, thème par magasin).
+Phase 7 : panier, commandes (RPC transactionnelles anti-survente), livraison par wilaya, suivi de commande.
