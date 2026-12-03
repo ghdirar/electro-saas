@@ -537,14 +537,14 @@ isOneToOne: false
                   ]
                 },"shops": {
                   Row: {
-                    "address": string | null,"banner_url": string | null,"created_at": string,"default_locale": string,"facebook_url": string | null,"id": string,"instagram_url": string | null,"logo_url": string | null,"map_link": string | null,"min_free_delivery_da": number | null,"name": string,"phone": string | null,"primary_color": string,"shop_type": Database["public"]['Enums']["shop_type"],"slug": string,"status": Database["public"]['Enums']["shop_status"],"subscription_paid_until": string | null,"timezone": string,"updated_at": string,"whatsapp_phone": string | null
+                    "address": string | null,"banner_url": string | null,"created_at": string,"default_locale": string,"facebook_url": string | null,"id": string,"instagram_url": string | null,"logo_url": string | null,"map_link": string | null,"min_free_delivery_da": number | null,"name": string,"phone": string | null,"primary_color": string,"shop_type": Database["public"]['Enums']["shop_type"],"slug": string,"status": Database["public"]['Enums']["shop_status"],"subscription_paid_until": string | null,"timezone": string,"updated_at": string,"whatsapp_phone": string | null,"whatsapp_templates": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"banner_url"?: string | null,"created_at"?: string,"default_locale"?: string,"facebook_url"?: string | null,"id"?: string,"instagram_url"?: string | null,"logo_url"?: string | null,"map_link"?: string | null,"min_free_delivery_da"?: number | null,"name": string,"phone"?: string | null,"primary_color"?: string,"shop_type"?: Database["public"]['Enums']["shop_type"],"slug": string,"status"?: Database["public"]['Enums']["shop_status"],"subscription_paid_until"?: string | null,"timezone"?: string,"updated_at"?: string,"whatsapp_phone"?: string | null
+                    "address"?: string | null,"banner_url"?: string | null,"created_at"?: string,"default_locale"?: string,"facebook_url"?: string | null,"id"?: string,"instagram_url"?: string | null,"logo_url"?: string | null,"map_link"?: string | null,"min_free_delivery_da"?: number | null,"name": string,"phone"?: string | null,"primary_color"?: string,"shop_type"?: Database["public"]['Enums']["shop_type"],"slug": string,"status"?: Database["public"]['Enums']["shop_status"],"subscription_paid_until"?: string | null,"timezone"?: string,"updated_at"?: string,"whatsapp_phone"?: string | null,"whatsapp_templates"?: NonNullable<Json>
                   }
                   Update: {
-                    "address"?: string | null,"banner_url"?: string | null,"created_at"?: string,"default_locale"?: string,"facebook_url"?: string | null,"id"?: string,"instagram_url"?: string | null,"logo_url"?: string | null,"map_link"?: string | null,"min_free_delivery_da"?: number | null,"name"?: string,"phone"?: string | null,"primary_color"?: string,"shop_type"?: Database["public"]['Enums']["shop_type"],"slug"?: string,"status"?: Database["public"]['Enums']["shop_status"],"subscription_paid_until"?: string | null,"timezone"?: string,"updated_at"?: string,"whatsapp_phone"?: string | null
+                    "address"?: string | null,"banner_url"?: string | null,"created_at"?: string,"default_locale"?: string,"facebook_url"?: string | null,"id"?: string,"instagram_url"?: string | null,"logo_url"?: string | null,"map_link"?: string | null,"min_free_delivery_da"?: number | null,"name"?: string,"phone"?: string | null,"primary_color"?: string,"shop_type"?: Database["public"]['Enums']["shop_type"],"slug"?: string,"status"?: Database["public"]['Enums']["shop_status"],"subscription_paid_until"?: string | null,"timezone"?: string,"updated_at"?: string,"whatsapp_phone"?: string | null,"whatsapp_templates"?: NonNullable<Json>
                   }
                   Relationships: [
                     
@@ -797,6 +797,11 @@ isOneToOne: false
               "request_id": string,"token": string
             }[]
                            },
+"public_get_legal_page":
+{ Args: { "p_page_type": Database["public"]['Enums']["legal_page_type"],"p_shop_id": string }; Returns: {
+              "content_ar": string,"content_fr": string,"updated_at": string
+            }[]
+                           },
 "public_get_order":
 { Args: { "p_token": string }; Returns: {
               "carrier_tracking_number": string,"created_at": string,"delivery_fee_da": number,"mode": Database["public"]['Enums']["order_mode"],"rejection_reason": string,"status": Database["public"]['Enums']["order_status"],"subtotal_da": number,"total_da": number,"wilaya_code": string
@@ -876,6 +881,11 @@ isOneToOne: false
 "shop_add_repair_part":
 { Args: { "p_name": string,"p_quantity": number,"p_repair_ticket_id": string,"p_unit_cost_da": number,"p_variant_id"?: string }; Returns: string
                            },
+"shop_cash_register_today":
+{ Args: { "p_shop_id": string }; Returns: {
+              "discount_da": number,"sales_count": number,"total_da": number
+            }[]
+                           },
 "shop_create_counter_sale":
 { Args: { "p_customer_name": string,"p_customer_phone": string,"p_discount_da": number,"p_items": Json,"p_shop_id": string }; Returns: string
                            },
@@ -886,6 +896,36 @@ isOneToOne: false
                            },
 "shop_role":
 { Args: { "p_shop_id": string }; Returns: Database["public"]['Enums']["shop_member_role"]
+                           },
+"shop_stats_categories":
+{ Args: { "p_from": string,"p_shop_id": string,"p_to": string }; Returns: {
+              "category_id": string,"category_name": string,"qty": number,"revenue_da": number
+            }[]
+                           },
+"shop_stats_conversion":
+{ Args: { "p_from": string,"p_shop_id": string,"p_to": string }; Returns: {
+              "confirmed_orders": number,"conversion_rate": number,"total_orders": number
+            }[]
+                           },
+"shop_stats_margin":
+{ Args: { "p_from": string,"p_shop_id": string,"p_to": string }; Returns: {
+              "cost_da": number,"margin_da": number,"revenue_da": number,"units_counted": number
+            }[]
+                           },
+"shop_stats_requests":
+{ Args: { "p_from": string,"p_shop_id": string,"p_to": string }; Returns: {
+              "repairs_by_status": Json,"repairs_count": number,"trade_ins_by_status": Json,"trade_ins_count": number
+            }[]
+                           },
+"shop_stats_sales":
+{ Args: { "p_from": string,"p_shop_id": string,"p_to": string }; Returns: {
+              "counter_sales_count": number,"counter_sales_total_da": number,"day": string,"orders_count": number,"orders_total_da": number
+            }[]
+                           },
+"shop_stats_top_products":
+{ Args: { "p_from": string,"p_limit"?: number,"p_shop_id": string,"p_to": string }; Returns: {
+              "name": string,"product_id": string,"revenue_da": number,"sold_qty": number,"view_count": number
+            }[]
                            },
 "test_as":
 { Args: { "p_user_id": string }; Returns: undefined

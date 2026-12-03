@@ -6,8 +6,10 @@ import OrdersPanel from './OrdersPanel'
 import CounterSalePanel from './CounterSalePanel'
 import TradeInsPanel from './TradeInsPanel'
 import RepairsPanel from './RepairsPanel'
+import StatsPanel from './StatsPanel'
+import SettingsPanel from './SettingsPanel'
 
-const TABS = ['produits', 'categories', 'commandes', 'comptoir', 'reprises', 'reparations'] as const
+const TABS = ['produits', 'categories', 'commandes', 'comptoir', 'reprises', 'reparations', 'statistiques', 'parametres'] as const
 type Tab = (typeof TABS)[number]
 
 export default function ShopDashboard({ memberships }: { memberships: ShopMembership[] }) {
@@ -71,6 +73,18 @@ export default function ShopDashboard({ memberships }: { memberships: ShopMember
         >
           Réparations
         </button>
+        <button
+          onClick={() => setTab('statistiques')}
+          className={tab === 'statistiques' ? 'border-b-2 border-blue-600 pb-2 font-medium' : 'pb-2 text-slate-500'}
+        >
+          Statistiques
+        </button>
+        <button
+          onClick={() => setTab('parametres')}
+          className={tab === 'parametres' ? 'border-b-2 border-blue-600 pb-2 font-medium' : 'pb-2 text-slate-500'}
+        >
+          Paramètres
+        </button>
       </nav>
 
       {tab === 'produits' && <ProductsPanel shopId={shopId} />}
@@ -79,6 +93,8 @@ export default function ShopDashboard({ memberships }: { memberships: ShopMember
       {tab === 'comptoir' && <CounterSalePanel shopId={shopId} />}
       {tab === 'reprises' && <TradeInsPanel shopId={shopId} />}
       {tab === 'reparations' && <RepairsPanel shopId={shopId} />}
+      {tab === 'statistiques' && <StatsPanel shopId={shopId} />}
+      {tab === 'parametres' && <SettingsPanel shopId={shopId} role={role} />}
 
       {role === 'technicien' && (
         <p className="mt-4 text-sm text-amber-600">

@@ -1,0 +1,52 @@
+---
+import '../../../../styles/global.css'
+import { supabase } from '../../../../lib/supabase/client'
+import { dirFor, type Locale } from '../../../../lib/i18n'
+
+const { slug, pageType } = Astro.params
+
+const PAGE_TITLES: Record<string, string> = {
+  privacy: 'Politique de confidentialité',
+  terms: "Conditions d'utilisation",
+  returns_warranty: 'Retours & garantie',
+}
+
+if (!pageType || !(pageType in PAGE_TITLES)) {
+  return new Response('Page introuvable', { status: 404 })
+}
+
+const { data: shops } = await supabase.rpc('public_get_shop', { p_slug: slug ?? '' })
+const shop = shops?.[0]
+if (!shop) {
+  return new Response('Magasin introuvable', { status: 404 })
+}
+
+const { data: pages } = await supabase.rpc('public_get_legal_page', {
+  p_shop_id: shop.id,
+  p_page_type: pageType as 'privacy' | 'terms' | 'returns_warranty',
+})
+const page = pages?.[0]
+
+const locale = shop.default_locale as Locale
+const dir = dirFor(locale)
+const content = locale === 'ar' ? page?.content_ar : page?.content_fr
+---
+
+<html lang={locale} dir={dir}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<title>{PAGE_TITLES[pageType]} — {shop.name}</title>
+	</head>
+	<body class="min-h-screen bg-slate-50 text-slate-900">
+		<a href={`/s/${shop.slug}`} class="block px-4 py-3 text-sm text-slate-500">← {shop.name}</a>
+		<main class="mx-auto max-w-2xl px-4 pb-10">
+			<h1 class="mb-4 text-xl font-bold">{PAGE_TITLES[pageType]}</h1>
+			{content ? (
+				<p class="whitespace-pre-line text-sm">{content}</p>
+			) : (
+				<p class="text-sm text-slate-400">Ce magasin n'a pas encore publié cette page.</p>
+			)}
+		</main>
+	</body>
+</html>

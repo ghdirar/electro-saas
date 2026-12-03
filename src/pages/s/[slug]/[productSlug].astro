@@ -3,6 +3,7 @@ import '../../../styles/global.css'
 import { supabase } from '../../../lib/supabase/client'
 import { dirFor, type Locale } from '../../../lib/i18n'
 import ProductPurchaseBox from '../../../components/storefront/ProductPurchaseBox'
+import ShareButton from '../../../components/storefront/ShareButton'
 
 const { slug, productSlug } = Astro.params
 
@@ -34,6 +35,9 @@ const inStock =
   product.condition === 'occasion'
     ? (availableUnits?.length ?? 0) > 0
     : (variants?.length ?? 0) === 0 || (variants ?? []).some((v) => v.in_stock)
+
+const productUrl = new URL(Astro.url.pathname, Astro.url.origin).toString()
+const shareText = `${product.name} — ${product.base_price_da} DA — ${shop.name}`
 
 const whatsappMessage = encodeURIComponent(`Bonjour, le produit "${product.name}" est-il disponible ?`)
 const whatsappUrl = shop.whatsapp_phone
@@ -109,6 +113,8 @@ const jsonLd = {
 					Ou demander via WhatsApp
 				</a>
 			)}
+
+			<ShareButton client:load url={productUrl} text={shareText} />
 		</main>
 	</body>
 </html>

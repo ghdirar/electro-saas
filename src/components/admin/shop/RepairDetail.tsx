@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../../lib/supabase/client'
 import type { Database } from '../../../lib/database.types'
 import RepairLabel from './RepairLabel'
+import { fillTemplate } from '../../../lib/whatsappTemplate'
 
 type Repair = Database['public']['Tables']['repair_tickets']['Row'] & {
   customers: { name: string; phone: string } | null
-  shops: { name: string; slug: string } | null
+  shops: { name: string; slug: string; whatsapp_templates: Record<string, string> | null } | null
 }
 type RepairStatus = Database['public']['Enums']['repair_status']
 type RepairPart = Database['public']['Tables']['repair_parts']['Row']
@@ -69,7 +70,7 @@ export default function RepairDetail({
       await Promise.all([
         supabase
           .from('repair_tickets')
-          .select('*, customers(name, phone), shops(name, slug)')
+          .select('*, customers(name, phone), shops(name, slug, whatsapp_templates)')
           .eq('id', repairId)
           .single(),
         supabase.from('repair_parts').select('*').eq('repair_ticket_id', repairId),
@@ -187,7 +188,11 @@ export default function RepairDetail({
   const partsTotal = parts.reduce((sum, p) => sum + p.unit_cost_da * p.quantity, 0)
   const whatsappReadyUrl = repair.customers?.phone
     ? `https://wa.me/${repair.customers.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-        `Bonjour ${repair.customers.name}, votre appareil (${repair.device_brand} ${repair.device_model}) est prêt à être récupéré.`,
+        fillTemplate(
+          repair.shops?.whatsapp_templates?.repair_ready,
+          `Bonjour {{nom}}, votre {{appareil}} est réparé et prêt à être récupéré.`,
+          { nom: repair.customers.name, appareil: `${repair.device_brand} ${repair.device_model}` },
+        ),
       )}`
     : null
 

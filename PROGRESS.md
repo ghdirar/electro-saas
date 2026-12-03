@@ -108,5 +108,21 @@
 - [x] `RepairsPanel`/`RepairDetail` (espace magasin) : liste filtrable, fiche complète (IMEI, état de verrouillage — jamais le code lui-même —, accessoires laissés, état à la réception, diagnostic, devis, acompte espèces, technicien assigné via menu déroulant), pièces utilisées (recherche dans le stock du magasin ou saisie libre), lien WhatsApp « Votre appareil est prêt », étiquette imprimable avec QR code de suivi (`RepairLabel`, nouvelle dépendance `qrcode` — seule exception à la règle "sans dépendance" du projet, un encodeur QR correct n'étant pas raisonnable à réécrire à la main)
 - [x] `npm run check` vert (16/16 tests unitaires, build) ; 404 revérifié sur `/s/:slug/reparation`
 
+## Phase 12 — Statistiques, clôture de caisse, paramètres, pages légales (terminée)
+- [x] `0013_settings_stats.sql` : colonne `shops.whatsapp_templates` (jsonb) ; RPC lecture seule `shop_stats_sales/top_products/margin/categories/requests/conversion` et `shop_cash_register_today` (toutes `is_shop_staff`-gated, `SECURITY INVOKER` — pas besoin de `SECURITY DEFINER` puisqu'elles ne doivent voir que les données du magasin de l'appelant) ; RPC publique `public_get_legal_page()` (même forme que les autres RPC publiques) — appliquée en production
+- [x] La majorité du périmètre "Paramètres" (identité, horaires, zones de livraison, pages légales, invitations d'équipe) ne nécessitait **aucune** nouvelle RPC : `shops`, `shop_opening_hours`, `delivery_zones`, `legal_pages` et `shop_invitations` ont déjà des policies RLS owner/manager et un grant de table à `authenticated` — le client lit/écrit directement via supabase-js
+- [x] pgTAP : agrégation des ventes du jour (commandes + comptoir), top produits (vues + ventes combinées), marge estimée, répartition par catégorie, compteurs reprises/réparations, taux de conversion, clôture de caisse, lecture anonyme d'une page légale, isolation entre magasins (anon et magasin B rejetés) — 96/96 verts
+- [x] `SettingsPanel` (espace magasin, 6 sous-sections) : identité & contact, horaires d'ouverture, zones de livraison, pages légales (FR/AR), équipe (membres + invitations, actions réservées au propriétaire), modèles de messages WhatsApp
+- [x] `StatsPanel` : sélecteur de période, clôture de caisse du jour, ventes par jour, top produits, marge estimée, répartition par catégorie, compteurs reprises/réparations, taux de conversion
+- [x] Bouton « Partager » (`ShareButton`) sur la fiche produit storefront : copie du lien + partage WhatsApp préformaté
+- [x] `/s/:slug/legal/:pageType` : page publique affichant une page légale (politique de confidentialité, CGU, retours & garantie), 404 si type inconnu ou magasin introuvable
+- [x] Modèles WhatsApp branchés dans `OrdersPanel` (message générique), `RepairDetail` (appareil prêt) et `TradeInDetail` (estimation) — reprennent le texte par défaut si le magasin n'a rien personnalisé
+- [x] `npm run check` vert (typecheck 0 erreur, 16/16 tests unitaires, build) ; 404 revérifié sur `/s/:slug/legal/:pageType`
+
+### Limitations documentées (voir DECISIONS.md)
+- Marge estimée : uniquement sur les unités d'occasion (`product_units.purchase_price_da` connu) — les variantes neuves n'ont pas de prix d'achat dans le schéma
+- Clôture de caisse : limitée aux ventes au comptoir (seul canal "espèces" explicite du schéma) — commandes en ligne et acomptes de réparation hors périmètre
+- Langue des paramètres (préférence de langue de l'interface admin) : non traitée — aucune UI actuelle n'est multilingue côté admin (seul le storefront l'est), reportée à une itération future si demandée
+
 ## Prochaine étape
-Phase 12 : statistiques, clôture de caisse, paramètres, pages légales. L'utilisateur a donné son accord pour enchaîner directement les Phases 12, 13 et 14 sans attendre de confirmation entre chacune.
+Phase 13 : PWA /admin, accessibilité, performance, tests de charge. Phase 14 : tests e2e, SEO, documentation, préparation au déploiement. L'utilisateur a donné son accord pour enchaîner directement les Phases 13 et 14 sans attendre de confirmation entre chacune.

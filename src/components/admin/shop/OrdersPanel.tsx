@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase/client'
 import type { Database } from '../../../lib/database.types'
 import OrderDetail from './OrderDetail'
+import { fillTemplate } from '../../../lib/whatsappTemplate'
 
 type Order = Database['public']['Tables']['orders']['Row'] & {
   customers: { name: string; phone: string } | null
@@ -26,6 +27,16 @@ export default function OrdersPanel({ shopId }: { shopId: string }) {
   const [statusFilter, setStatusFilter] = useState<OrderStatus | 'tous'>('tous')
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [openOrderId, setOpenOrderId] = useState<string | null>(null)
+  const [whatsappTemplates, setWhatsappTemplates] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    supabase
+      .from('shops')
+      .select('whatsapp_templates')
+      .eq('id', shopId)
+      .single()
+      .then(({ data }) => setWhatsappTemplates((data?.whatsapp_templates as Record<string, string>) ?? {}))
+  }, [shopId])
 
   async function refresh() {
     setLoading(true)
@@ -161,7 +172,11 @@ export default function OrdersPanel({ shopId }: { shopId: string }) {
                 {o.customers?.phone && (
                   <a
                     href={`https://wa.me/${o.customers.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-                      `Bonjour ${o.customers.name}, concernant votre commande (${o.total_da} DA) : `,
+                      fillTemplate(
+                        whatsappTemplates.order_ready,
+                        'Bonjour {{nom}}, concernant votre commande {{numero}} : ',
+                        { nom: o.customers.name, numero: `${o.total_da} DA` },
+                      ),
                     )}`}
                     target="_blank"
                     rel="noopener"

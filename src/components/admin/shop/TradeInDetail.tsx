@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase/client'
 import type { Database } from '../../../lib/database.types'
+import { fillTemplate } from '../../../lib/whatsappTemplate'
 
 type TradeIn = Database['public']['Tables']['trade_in_requests']['Row'] & {
   customers: { name: string; phone: string } | null
@@ -26,6 +27,7 @@ export default function TradeInDetail({ requestId, onBack }: { requestId: string
   const [estimateValidUntil, setEstimateValidUntil] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [whatsappTemplates, setWhatsappTemplates] = useState<Record<string, string>>({})
 
   async function load() {
     const { data, error: fetchError } = await supabase
@@ -33,6 +35,15 @@ export default function TradeInDetail({ requestId, onBack }: { requestId: string
       .select('*, customers(name, phone), products(name)')
       .eq('id', requestId)
       .single()
+
+    if (data?.shop_id) {
+      supabase
+        .from('shops')
+        .select('whatsapp_templates')
+        .eq('id', data.shop_id)
+        .single()
+        .then(({ data: shopData }) => setWhatsappTemplates((shopData?.whatsapp_templates as Record<string, string>) ?? {}))
+    }
     if (fetchError) setError(fetchError.message)
     const row = data as TradeIn | null
     setRequest(row)
@@ -106,7 +117,17 @@ export default function TradeInDetail({ requestId, onBack }: { requestId: string
         </p>
         {request.customers?.phone && (
           <a
-            href={`https://wa.me/${request.customers.phone.replace(/\D/g, '')}`}
+            href={`https://wa.me/${request.customers.phone.replace(/\D/g, '')}${
+              request.estimate_da
+                ? `?text=${encodeURIComponent(
+                    fillTemplate(
+                      whatsappTemplates.trade_in_estimate,
+                      'Bonjour {{nom}}, nous avons estimé votre reprise à {{montant}} DA.',
+                      { nom: request.customers.name, montant: String(request.estimate_da) },
+                    ),
+                  )}`
+                : ''
+            }`}
             target="_blank"
             rel="noopener"
             className="text-sm text-green-700 underline"
