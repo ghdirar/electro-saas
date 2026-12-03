@@ -32,12 +32,12 @@ const dir = dirFor(locale)
 	</head>
 	<body class="min-h-screen bg-slate-50 text-slate-900">
 		<header class="px-4 py-6 text-white" style={{ backgroundColor: shop.primary_color }}>
-			{shop.logo_url && <img src={shop.logo_url} alt={shop.name} class="mb-2 h-12" />}
+			{shop.logo_url && <img src={shop.logo_url} alt={shop.name} width="48" height="48" loading="eager" class="mb-2 h-12 w-12 object-contain" />}
 			<h1 class="text-2xl font-bold">{shop.name}</h1>
 			{shop.address && <p class="mt-1 text-sm opacity-90">{shop.address}</p>}
 		</header>
 
-		<nav class="flex gap-3 overflow-x-auto border-b border-slate-200 px-4 py-3 text-sm">
+		<nav aria-label="Catégories" class="flex gap-3 overflow-x-auto border-b border-slate-200 px-4 py-3 text-sm">
 			<a href={`/s/${shop.slug}`} class={!categorySlug ? 'font-medium text-blue-600' : 'text-slate-500'}>
 				Tout
 			</a>
@@ -52,10 +52,18 @@ const dir = dirFor(locale)
 		</nav>
 
 		<main class="grid grid-cols-2 gap-4 px-4 py-6 sm:grid-cols-3">
-			{products?.map((p) => (
+			{products?.map((p, i) => (
 				<a href={`/s/${shop.slug}/${p.slug}`} class="rounded-lg border border-slate-200 bg-white p-3">
 					{p.image_url ? (
-						<img src={p.image_url} alt={p.name} class="mb-2 aspect-square w-full rounded-md object-cover" />
+						<img
+							src={p.image_url}
+							alt={p.name}
+							width="300"
+							height="300"
+							loading={i < 6 ? 'eager' : 'lazy'}
+							decoding="async"
+							class="mb-2 aspect-square w-full rounded-md object-cover"
+						/>
 					) : (
 						<div class="mb-2 aspect-square w-full rounded-md bg-slate-100" />
 					)}
@@ -65,7 +73,7 @@ const dir = dirFor(locale)
 				</a>
 			))}
 			{products?.length === 0 && (
-				<p class="col-span-full py-10 text-center text-slate-400">Aucun produit publié pour l'instant.</p>
+				<p class="col-span-full py-10 text-center text-slate-500">Aucun produit publié pour l'instant.</p>
 			)}
 		</main>
 	</body>

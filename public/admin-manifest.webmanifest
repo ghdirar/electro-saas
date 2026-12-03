@@ -1,0 +1,13 @@
+{
+  "name": "Administration",
+  "short_name": "Admin",
+  "description": "Espace magasin : produits, commandes, comptoir, reprises, réparations, statistiques.",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

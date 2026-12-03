@@ -57,6 +57,7 @@ export default function ProductPurchaseBox({
     return (
       <div className="mt-4">
         <select
+          aria-label="Variante"
           value={selectedVariantId}
           onChange={(e) => setSelectedVariantId(e.target.value)}
           className="mb-3 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
@@ -91,6 +92,7 @@ export default function ProductPurchaseBox({
     <div className="mt-4">
       {availableUnits.length > 1 && (
         <select
+          aria-label="Unité"
           value={selectedUnitId}
           onChange={(e) => setSelectedUnitId(e.target.value)}
           className="mb-3 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"

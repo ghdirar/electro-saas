@@ -1,6 +1,7 @@
 ---
 import '../../styles/global.css'
 import AdminApp from '../../components/admin/AdminApp'
+import AdminPwaHead from '../../components/admin/AdminPwaHead.astro'
 ---
 
 <html lang="fr" dir="ltr">
@@ -9,6 +10,7 @@ import AdminApp from '../../components/admin/AdminApp'
 		<meta name="robots" content="noindex" />
 		<meta name="viewport" content="width=device-width" />
 		<title>Administration</title>
+		<AdminPwaHead />
 	</head>
 	<body class="min-h-screen bg-slate-50 text-slate-900">
 		<AdminApp client:load />
