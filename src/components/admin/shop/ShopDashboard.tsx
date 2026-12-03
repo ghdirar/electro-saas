@@ -2,8 +2,9 @@ import { useState } from 'react'
 import type { ShopMembership } from '../../../lib/supabase/useSession'
 import CategoriesPanel from './CategoriesPanel'
 import ProductsPanel from './ProductsPanel'
+import OrdersPanel from './OrdersPanel'
 
-const TABS = ['produits', 'categories'] as const
+const TABS = ['produits', 'categories', 'commandes'] as const
 type Tab = (typeof TABS)[number]
 
 export default function ShopDashboard({ memberships }: { memberships: ShopMembership[] }) {
@@ -14,7 +15,7 @@ export default function ShopDashboard({ memberships }: { memberships: ShopMember
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-xl font-bold text-slate-900">Catalogue</h1>
+        <h1 className="text-xl font-bold text-slate-900">Espace magasin</h1>
         {memberships.length > 1 && (
           <select
             value={shopId}
@@ -43,10 +44,17 @@ export default function ShopDashboard({ memberships }: { memberships: ShopMember
         >
           Catégories
         </button>
+        <button
+          onClick={() => setTab('commandes')}
+          className={tab === 'commandes' ? 'border-b-2 border-blue-600 pb-2 font-medium' : 'pb-2 text-slate-500'}
+        >
+          Commandes
+        </button>
       </nav>
 
       {tab === 'produits' && <ProductsPanel shopId={shopId} />}
       {tab === 'categories' && <CategoriesPanel shopId={shopId} />}
+      {tab === 'commandes' && <OrdersPanel shopId={shopId} />}
 
       {role === 'technicien' && (
         <p className="mt-4 text-sm text-amber-600">

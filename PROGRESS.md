@@ -73,5 +73,12 @@
 - [x] `/s/:slug/commande/:token` : suivi de commande (statut, articles, totaux, historique) via les RPC publiques par token
 - [x] `npm run check` vert (13/13 tests unitaires, build) ; 404 revérifié dans le navigateur après l'ajout des nouvelles pages
 
+## Phase 8 — Interface magasin pour les commandes (terminée)
+- [x] `OrdersPanel` : liste des commandes du magasin (client, mode/wilaya, total, statut, date), filtre par statut, changement de statut rapide par ligne (met à jour `orders.status` directement — l'historique se journalise tout seul via le trigger de la Phase 7), sélection multiple + changement de statut en masse, lien WhatsApp direct par commande
+- [x] `OrderDetail` : articles de la commande, totaux, historique des statuts, motif d'annulation éditable (visible quand le statut est "Annulée"), lien WhatsApp vers le client
+- [x] Nouvel onglet "Commandes" dans `ShopDashboard` (aux côtés de Produits/Catégories)
+- [x] Aucune nouvelle migration ni policy RLS nécessaire : `orders`/`order_items`/`order_status_history` étaient déjà couvertes par `is_shop_staff()` depuis la Phase 2 (vérifié)
+- [x] `npm run check` vert (13/13 tests unitaires, build) ; redirection `/admin` → `/admin/login` revérifiée dans le navigateur
+
 ## Prochaine étape
-Phase 8 : interface magasin pour les commandes (liste, changement de statut rapide, WhatsApp, édition en masse).
+Phase 9 : ventes au comptoir, reçus PDF, certificats de garantie.
