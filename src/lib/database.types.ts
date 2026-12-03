@@ -754,6 +754,16 @@ isOneToOne: false
 "public_count_available_units":
 { Args: { "p_product_id": string }; Returns: number
                            },
+"public_create_order":
+{ Args: { "p_customer_name": string,"p_customer_phone": string,"p_delivery_address": string,"p_idempotency_key": string,"p_items": Json,"p_mode": Database["public"]['Enums']["order_mode"],"p_note": string,"p_shop_id": string,"p_wilaya_code": string }; Returns: {
+              "order_id": string,"order_token": string
+            }[]
+                           },
+"public_get_order":
+{ Args: { "p_token": string }; Returns: {
+              "carrier_tracking_number": string,"created_at": string,"delivery_fee_da": number,"mode": Database["public"]['Enums']["order_mode"],"rejection_reason": string,"status": Database["public"]['Enums']["order_status"],"subtotal_da": number,"total_da": number,"wilaya_code": string
+            }[]
+                           },
 "public_get_product":
 { Args: { "p_shop_id": string,"p_slug": string }; Returns: {
               "base_price_da": number,"brand_name": string,"category_name_fr": string,"compare_at_price_da": number,"condition": Database["public"]['Enums']["product_condition"],"description_ar": string,"description_fr": string,"id": string,"name": string,"slug": string,"specs": Json,"warranty_months": number
@@ -764,9 +774,29 @@ isOneToOne: false
               "address": string,"banner_url": string,"default_locale": string,"facebook_url": string,"id": string,"instagram_url": string,"logo_url": string,"map_link": string,"min_free_delivery_da": number,"name": string,"phone": string,"primary_color": string,"shop_type": Database["public"]['Enums']["shop_type"],"slug": string,"whatsapp_phone": string
             }[]
                            },
+"public_list_available_product_units":
+{ Args: { "p_product_id": string }; Returns: {
+              "battery_health_pct": number,"grade": Database["public"]['Enums']["product_grade"],"id": string,"sale_price_da": number
+            }[]
+                           },
 "public_list_categories":
 { Args: { "p_shop_id": string }; Returns: {
               "id": string,"name_ar": string,"name_fr": string,"slug": string,"sort_order": number
+            }[]
+                           },
+"public_list_delivery_zones":
+{ Args: { "p_shop_id": string }; Returns: {
+              "free_above_da": number,"price_da": number,"wilaya_code": string,"wilaya_name_ar": string,"wilaya_name_fr": string
+            }[]
+                           },
+"public_list_order_items":
+{ Args: { "p_token": string }; Returns: {
+              "line_total_da": number,"name_snapshot": string,"quantity": number,"unit_price_da": number
+            }[]
+                           },
+"public_list_order_status_history":
+{ Args: { "p_token": string }; Returns: {
+              "created_at": string,"status": Database["public"]['Enums']["order_status"]
             }[]
                            },
 "public_list_product_images":

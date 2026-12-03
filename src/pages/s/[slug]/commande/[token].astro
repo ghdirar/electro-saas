@@ -1,0 +1,93 @@
+---
+import '../../../../styles/global.css'
+import { supabase } from '../../../../lib/supabase/client'
+import { dirFor, type Locale } from '../../../../lib/i18n'
+
+const { slug, token } = Astro.params
+
+const { data: shops } = await supabase.rpc('public_get_shop', { p_slug: slug ?? '' })
+const shop = shops?.[0]
+if (!shop) {
+  return new Response('Magasin introuvable', { status: 404 })
+}
+
+const { data: orders } = await supabase.rpc('public_get_order', { p_token: token ?? '' })
+const order = orders?.[0]
+if (!order) {
+  return new Response('Commande introuvable', { status: 404 })
+}
+
+const [{ data: items }, { data: history }] = await Promise.all([
+  supabase.rpc('public_list_order_items', { p_token: token ?? '' }),
+  supabase.rpc('public_list_order_status_history', { p_token: token ?? '' }),
+])
+
+const STATUS_LABELS: Record<string, string> = {
+  recue: 'Reçue',
+  confirmee: 'Confirmée',
+  expediee: 'Expédiée',
+  livree: 'Livrée',
+  retournee: 'Retournée',
+  annulee: 'Annulée',
+}
+
+const locale = shop.default_locale as Locale
+const dir = dirFor(locale)
+---
+
+<html lang={locale} dir={dir}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="robots" content="noindex" />
+		<title>Suivi de commande — {shop.name}</title>
+	</head>
+	<body class="min-h-screen bg-slate-50 text-slate-900">
+		<a href={`/s/${shop.slug}`} class="block px-4 py-3 text-sm text-slate-500">← {shop.name}</a>
+		<main class="mx-auto max-w-xl px-4 pb-10">
+			<h1 class="text-xl font-bold">Suivi de commande</h1>
+			<p class="mt-2 text-sm">
+				Statut : <span class="font-medium">{STATUS_LABELS[order.status] ?? order.status}</span>
+			</p>
+			{order.rejection_reason && (
+				<p class="mt-1 text-sm text-red-600">Motif : {order.rejection_reason}</p>
+			)}
+			{order.carrier_tracking_number && (
+				<p class="mt-1 text-sm text-slate-500">N° de suivi transporteur : {order.carrier_tracking_number}</p>
+			)}
+
+			<ul class="mt-4 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+				{items?.map((item) => (
+					<li class="flex items-center justify-between px-3 py-2 text-sm">
+						<span>{item.name_snapshot} × {item.quantity}</span>
+						<span>{item.line_total_da} DA</span>
+					</li>
+				))}
+			</ul>
+
+			<div class="mt-3 space-y-1 text-sm">
+				<div class="flex justify-between">
+					<span>Sous-total</span>
+					<span>{order.subtotal_da} DA</span>
+				</div>
+				{order.mode === 'livraison' && (
+					<div class="flex justify-between">
+						<span>Livraison ({order.wilaya_code})</span>
+						<span>{order.delivery_fee_da} DA</span>
+					</div>
+				)}
+				<div class="flex justify-between text-base font-bold">
+					<span>Total</span>
+					<span>{order.total_da} DA</span>
+				</div>
+			</div>
+
+			<h2 class="mt-6 text-sm font-medium text-slate-700">Historique</h2>
+			<ul class="mt-2 space-y-1 text-sm text-slate-500">
+				{history?.map((h) => (
+					<li>{STATUS_LABELS[h.status] ?? h.status} — {new Date(h.created_at).toLocaleString('fr-DZ')}</li>
+				))}
+			</ul>
+		</main>
+	</body>
+</html>

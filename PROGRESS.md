@@ -64,5 +64,14 @@
 - [x] `npm run check` vert (build en mode `server` confirmé) ; 404 vérifié dans le navigateur contre la base de production (aucun magasin réel créé pour l'instant, donc 404 attendu et correct)
 - [ ] Recherche plein texte et panier/commande : hors scope (Phase 7)
 
+## Phase 7 — Panier, commandes (terminée)
+- [x] `0008_orders.sql` : `public_create_order()` (atomique, anti-survente par `UPDATE` gardé, idempotence par `(shop_id, idempotency_key)`), `public_list_delivery_zones`, `public_list_available_product_units`, `public_get_order`/`public_list_order_items`/`public_list_order_status_history` (suivi par token), trigger `orders_log_status_history` — appliqué en production
+- [x] **Bug trouvé et corrigé en testant** : `RETURN QUERY` ne stoppe pas une fonction PL/pgSQL (contrairement à `RETURN` seul) — le court-circuit d'idempotence ne s'arrêtait pas et redécrémentait le stock ; `return;` ajouté juste après
+- [x] pgTAP : commande dans la limite du stock, commande au-delà du stock restant rejetée (stock inchangé), réémission idempotente sans double décrément, frais de livraison par wilaya, journalisation automatique du changement de statut — 49/49 verts
+- [x] Panier client (`src/lib/cart.ts`, `localStorage` par magasin) + bouton "Ajouter au panier" sur la fiche produit (sélection de variante ou d'unité occasion précise par id)
+- [x] `/s/:slug/panier` : récapitulatif, formulaire (nom/téléphone/retrait ou livraison+wilaya+adresse/note), calcul du total en direct, soumission à `public_create_order`
+- [x] `/s/:slug/commande/:token` : suivi de commande (statut, articles, totaux, historique) via les RPC publiques par token
+- [x] `npm run check` vert (13/13 tests unitaires, build) ; 404 revérifié dans le navigateur après l'ajout des nouvelles pages
+
 ## Prochaine étape
-Phase 7 : panier, commandes (RPC transactionnelles anti-survente), livraison par wilaya, suivi de commande.
+Phase 8 : interface magasin pour les commandes (liste, changement de statut rapide, WhatsApp, édition en masse).
