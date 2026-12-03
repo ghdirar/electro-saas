@@ -28,5 +28,15 @@
 - [x] Tests pgTAP : isolation entre 2 magasins, restriction technicien (réparations uniquement), super admin sans accès clients — 14/14 verts
 - [x] Appliqué en production (`supabase db push --remote`)
 
+## Phase 3 — Auth, rôles, espace super admin (terminée)
+- [x] `0004_auth_super_admin.sql` : table `shop_invitations` + trigger `handle_new_user()` (lie une invitation en attente au compte dès l'inscription, par email) ; colonne `categories.default_shop_types` + seed de 6 catégories de base ; RPC `create_shop` (crée le magasin, active les catégories par défaut selon le type, invite le propriétaire, journalise), `set_shop_status` (suspendre/réactiver), `record_subscription_payment` (paiement + `subscription_paid_until`) — toutes `SECURITY DEFINER`, vérifient `is_super_admin()` elles-mêmes, aucune clé `service_role` nécessaire
+- [x] pgTAP : RPC refusées pour un non-super-admin, seeding des catégories par type, audit log — 23/23 verts (`00_setup` + `01_rls_isolation` + `02_super_admin_rpcs`)
+- [x] Appliqué en production (`supabase db push --remote`)
+- [x] Client Supabase navigateur (`src/lib/supabase/client.ts`), hook `useSession` (session + super admin + memberships)
+- [x] `/admin/login` (connexion + inscription email/mot de passe) et `/admin` (bascule selon le rôle : espace super admin, placeholder magasin, ou aucun accès)
+- [x] Espace super admin : liste des magasins, création (slug/nom/type/email propriétaire), suspendre/réactiver, éditer la date d'abonnement payé jusqu'au
+- [x] `npm run check` (typecheck + test + build) vert ; page de connexion et redirection `/admin` → `/admin/login` vérifiées dans le navigateur
+- [ ] Test de bout en bout de l'inscription réelle (email + mot de passe) non vérifié dans le navigateur contre le projet Supabase de production : le classifieur de sécurité a bloqué un essai avec l'email réel de l'utilisateur (évite l'envoi d'un email de confirmation sans accord explicite), et Supabase rejette les domaines de test factices (`example.test`) comme invalides. La logique est néanmoins validée côté base par les tests pgTAP (mêmes RPC). À vérifier manuellement par l'utilisateur si besoin.
+
 ## Prochaine étape
-Phase 3 : authentification, rôles, espace super admin (liste des magasins, création, suspension, abonnements).
+Phase 4 : catalogue (produits, catégories/marques actives par magasin, variantes, import/export CSV).

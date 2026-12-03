@@ -1,0 +1,19 @@
+---
+import '../../styles/global.css'
+import LoginForm from '../../components/admin/LoginForm'
+---
+
+<html lang="fr" dir="ltr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex" />
+		<meta name="viewport" content="width=device-width" />
+		<title>Connexion — Administration</title>
+	</head>
+	<body class="min-h-screen bg-slate-50 text-slate-900">
+		<main class="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4">
+			<h1 class="mb-6 text-xl font-bold">Administration</h1>
+			<LoginForm client:load />
+		</main>
+	</body>
+</html>

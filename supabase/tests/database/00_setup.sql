@@ -29,15 +29,17 @@ insert into public.shop_members (shop_id, user_id, role) values
   ('00000000-0000-0000-0000-0000000b0001', '00000000-0000-0000-0000-00000000b001', 'owner')
 on conflict do nothing;
 
-insert into public.categories (id, slug, name_fr, name_ar) values
-  ('00000000-0000-0000-0000-00000000ca01', 'telephones', 'Téléphones', 'هواتف')
-on conflict do nothing;
-
-insert into public.products (id, shop_id, category_id, slug, name, base_price_da, is_published) values
-  ('00000000-0000-0000-0000-00000a0d0001', '00000000-0000-0000-0000-0000000a0001',
-   '00000000-0000-0000-0000-00000000ca01', 'produit-a', 'Produit A', 10000, true),
-  ('00000000-0000-0000-0000-00000b0d0001', '00000000-0000-0000-0000-0000000b0001',
-   '00000000-0000-0000-0000-00000000ca01', 'produit-b', 'Produit B', 12000, true)
+-- 'telephones' is seeded by migration 0004_auth_super_admin.sql; look it up
+-- rather than inserting a fixture row with a fixed id, to avoid colliding
+-- with the real seed data's slug-uniqueness constraint.
+insert into public.products (id, shop_id, category_id, slug, name, base_price_da, is_published)
+select '00000000-0000-0000-0000-00000a0d0001'::uuid, '00000000-0000-0000-0000-0000000a0001'::uuid,
+       c.id, 'produit-a', 'Produit A', 10000, true
+from public.categories c where c.slug = 'telephones'
+union all
+select '00000000-0000-0000-0000-00000b0d0001'::uuid, '00000000-0000-0000-0000-0000000b0001'::uuid,
+       c.id, 'produit-b', 'Produit B', 12000, true
+from public.categories c where c.slug = 'telephones'
 on conflict do nothing;
 
 insert into public.customers (id, shop_id, name, phone) values
