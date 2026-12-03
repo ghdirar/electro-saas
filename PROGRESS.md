@@ -80,14 +80,14 @@
 - [x] Aucune nouvelle migration ni policy RLS nécessaire : `orders`/`order_items`/`order_status_history` étaient déjà couvertes par `is_shop_staff()` depuis la Phase 2 (vérifié)
 - [x] `npm run check` vert (13/13 tests unitaires, build) ; redirection `/admin` → `/admin/login` revérifiée dans le navigateur
 
-## Phase 9 — Ventes au comptoir, reçus, garanties (terminée côté code et base locale)
+## Phase 9 — Ventes au comptoir, reçus, garanties (terminée)
 - [x] `0009_counter_sales.sql` : RPC `shop_create_counter_sale()` (atomique, même garde anti-survente par `UPDATE` que `public_create_order`, vérifie `is_shop_staff()` elle-même car `SECURITY DEFINER`) — crée la vente + ses lignes, décrémente le stock (variantes) ou marque une unité occasion `vendu` (le trigger existant de la Phase 5 journalise `stock_movements` automatiquement), et crée une garantie automatiquement par article si le produit a `warranty_months > 0` **et** qu'un client est renseigné
 - [x] pgTAP : vente dans la limite du stock, remise appliquée au total, garantie créée automatiquement, vente au-delà du stock rejetée (stock inchangé), vente sans client ne crée aucune garantie, technicien refusé (42501) — 60/60 verts (ajout de `06_counter_sales.sql`)
 - [x] `CounterSalePanel` : recherche de produit, ajout de lignes (variante avec quantité, ou unité occasion précise), client optionnel, remise, liste des ventes passées
 - [x] `CounterSaleReceipt` : reçu imprimable (CSS `@media print`, pas de dépendance PDF — le "Imprimer en PDF" du navigateur suffit), affiche la garantie par article le cas échéant (calcul de la date de fin en miroir côté client, comme l'IMEI en Phase 5)
 - [x] Nouvel onglet "Comptoir" dans `ShopDashboard`
 - [x] `npm run check` vert (13/13 tests unitaires, build) ; redirection `/admin` → `/admin/login` revérifiée dans le navigateur
-- [ ] **Migration 0009 appliquée en local uniquement, pas encore en production** : le `SUPABASE_ACCESS_TOKEN` des phases précédentes n'est plus disponible dans cette session et le classifieur de sécurité bloque sa lecture depuis un fichier — voir `BLOCKERS.md`
+- [x] Migration `0009_counter_sales.sql` appliquée en production (`supabase db push --remote`)
 
 ## Prochaine étape
-Appliquer `0009_counter_sales.sql` en production (bloqué sur le token, voir BLOCKERS.md), puis Phase 10 : reprises (trade-ins).
+Phase 10 : reprises (trade-ins).
