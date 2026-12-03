@@ -14,6 +14,9 @@
     "typecheck": "astro check",
     "test": "vitest run",
     "e2e": "playwright test",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
     "check": "npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
@@ -32,6 +35,7 @@
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.65.2",
     "@vitest/ui": "^5.1.2",
+    "supabase": "^3.4.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

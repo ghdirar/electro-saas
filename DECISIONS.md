@@ -6,3 +6,11 @@ Historique des choix faits sans validation explicite, quand le cahier des charge
 - **Dépôt GitHub séparé** de salon-saas (pas de mélange de code/bases entre les deux SaaS), mais **même compte Supabase** (organisation), avec un **nouveau projet Supabase dédié** — confirmé par l'utilisateur.
 - Template Astro de départ : `minimal` (le plus simple à adapter, pas de code superflu à retirer).
 - Tailwind intégré via `@tailwindcss/vite` (Tailwind v4, méthode officielle recommandée par `astro add tailwind` à cette date).
+
+## Phase 2 — Schéma & RLS
+- **`categories` et `brands` sont des tables GLOBALES** (pas de `shop_id`) : ce sont les mêmes catégories/marques d'électronique pour tous les magasins. Chaque magasin active un sous-ensemble via `shop_categories`. Modifiable seulement par le super admin.
+- **Stock neuf vs occasion séparés** : `product_variants` (quantité par combinaison stockage/RAM/couleur, pour le neuf/reconditionné) vs `product_units` (un appareil = une ligne avec IMEI, pour l'occasion à l'unité).
+- **Restriction technicien** : toutes les tables "métier" utilisent `is_shop_staff()` (exclut le rôle `technicien`), SAUF les tables de réparation (`repair_tickets`, `repair_status_history`, `repair_parts`) qui utilisent `is_shop_member()` (tous les rôles). Résultat : le technicien n'a accès qu'aux réparations, comme demandé.
+- **Super admin sans accès aux données clients** : le bypass `is_super_admin()` n'est accordé que sur les tables de gestion de plateforme (`shops`, `shop_members`, `subscriptions`, `admin_audit_log`, taxonomie globale). Aucune table "métier" (produits, commandes, clients, réparations, garanties, ventes, stock) ne lui donne accès — conforme au cahier des charges.
+- **Garantie `ends_at`** : calculée par trigger (`starts_at + duration_months`) plutôt qu'une colonne générée, car `make_interval()`/la concaténation de texte en interval ne sont pas IMMUTABLE (rejeté par Postgres pour une colonne générée).
+- **Grants de table appliqués dès la Phase 2** (pas seulement RLS) — leçon tirée d'un incident de production sur salon-saas où l'absence de `GRANT` bloquait les requêtes malgré des policies RLS permissives.

@@ -18,7 +18,15 @@
 ## Accès reçus de l'utilisateur
 - Supabase URL : https://pvqpxhccdmbphegyfpdm.supabase.co
 - GitHub repo : https://github.com/ghdirar/electro-saas.git
-- En attente : clé publishable/anon Supabase, Personal Access Token (sbp_...)
+- Clé publishable/anon et Personal Access Token reçus — projet lié (`supabase link`)
+
+## Phase 2 — Schéma de base, RLS (terminée)
+- [x] Stack Supabase locale démarrée (ports décalés +10 pour cohabiter avec salon-saas : API 54331, DB 54332, Studio 54333, Mailpit 54334)
+- [x] `0001_extensions.sql` : pgcrypto, pg_trgm (recherche tolérante aux fautes)
+- [x] `0002_schema.sql` : schéma complet (shops, shop_members, catégories/marques globales, products/variants/units, customers, delivery_zones, orders + items + historique, trade-ins + photos, repair_tickets + historique + pièces, warranties, stock_movements, counter_sales + items, legal_pages, subscriptions, admin_audit_log)
+- [x] `0003_rls.sql` : RLS activée partout + helpers (`is_super_admin`, `shop_role`, `is_shop_member`, `is_shop_staff` qui exclut les techniciens) + grants de table
+- [x] Tests pgTAP : isolation entre 2 magasins, restriction technicien (réparations uniquement), super admin sans accès clients — 14/14 verts
+- [x] Appliqué en production (`supabase db push --remote`)
 
 ## Prochaine étape
-Terminer le tooling de la Phase 1 (Vitest, Playwright, CI, i18n), committer, puis attaquer la Phase 2 (schéma + RLS) dès réception des clés Supabase.
+Phase 3 : authentification, rôles, espace super admin (liste des magasins, création, suspension, abonnements).
