@@ -425,14 +425,14 @@ isOneToOne: false
                   ]
                 },"repair_tickets": {
                   Row: {
-                    "accessories_left": string | null,"assigned_technician_id": string | null,"condition_on_arrival": string | null,"created_at": string,"customer_id": string,"deposit_da": number | null,"device_brand": string,"device_locked": boolean,"device_model": string,"diagnostic": string | null,"id": string,"imei": string | null,"issue_description": string,"quote_da": number | null,"shop_id": string,"status": Database["public"]['Enums']["repair_status"],"token": string,"updated_at": string
+                    "accessories_left": string | null,"assigned_technician_id": string | null,"condition_on_arrival": string | null,"created_at": string,"customer_id": string,"deposit_da": number | null,"device_brand": string,"device_locked": boolean,"device_model": string,"diagnostic": string | null,"id": string,"imei": string | null,"issue_description": string,"quote_da": number | null,"requested_date": string | null,"shop_id": string,"status": Database["public"]['Enums']["repair_status"],"token": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accessories_left"?: string | null,"assigned_technician_id"?: string | null,"condition_on_arrival"?: string | null,"created_at"?: string,"customer_id": string,"deposit_da"?: number | null,"device_brand": string,"device_locked"?: boolean,"device_model": string,"diagnostic"?: string | null,"id"?: string,"imei"?: string | null,"issue_description": string,"quote_da"?: number | null,"shop_id": string,"status"?: Database["public"]['Enums']["repair_status"],"token"?: string,"updated_at"?: string
+                    "accessories_left"?: string | null,"assigned_technician_id"?: string | null,"condition_on_arrival"?: string | null,"created_at"?: string,"customer_id": string,"deposit_da"?: number | null,"device_brand": string,"device_locked"?: boolean,"device_model": string,"diagnostic"?: string | null,"id"?: string,"imei"?: string | null,"issue_description": string,"quote_da"?: number | null,"requested_date"?: string | null,"shop_id": string,"status"?: Database["public"]['Enums']["repair_status"],"token"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "accessories_left"?: string | null,"assigned_technician_id"?: string | null,"condition_on_arrival"?: string | null,"created_at"?: string,"customer_id"?: string,"deposit_da"?: number | null,"device_brand"?: string,"device_locked"?: boolean,"device_model"?: string,"diagnostic"?: string | null,"id"?: string,"imei"?: string | null,"issue_description"?: string,"quote_da"?: number | null,"shop_id"?: string,"status"?: Database["public"]['Enums']["repair_status"],"token"?: string,"updated_at"?: string
+                    "accessories_left"?: string | null,"assigned_technician_id"?: string | null,"condition_on_arrival"?: string | null,"created_at"?: string,"customer_id"?: string,"deposit_da"?: number | null,"device_brand"?: string,"device_locked"?: boolean,"device_model"?: string,"diagnostic"?: string | null,"id"?: string,"imei"?: string | null,"issue_description"?: string,"quote_da"?: number | null,"requested_date"?: string | null,"shop_id"?: string,"status"?: Database["public"]['Enums']["repair_status"],"token"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -787,6 +787,11 @@ isOneToOne: false
               "order_id": string,"order_token": string
             }[]
                            },
+"public_create_repair_request":
+{ Args: { "p_customer_name": string,"p_customer_phone": string,"p_device_brand": string,"p_device_model": string,"p_issue_description": string,"p_request_id": string,"p_requested_date"?: string,"p_shop_id": string }; Returns: {
+              "request_id": string,"token": string
+            }[]
+                           },
 "public_create_trade_in_request":
 { Args: { "p_accessories"?: string,"p_battery_health_pct"?: number,"p_brand": string,"p_customer_name": string,"p_customer_phone": string,"p_desired_product_id"?: string,"p_device_condition"?: string,"p_model": string,"p_photo_paths"?: Json,"p_request_id": string,"p_shop_id": string,"p_storage_gb"?: number }; Returns: {
               "request_id": string,"token": string
@@ -800,6 +805,11 @@ isOneToOne: false
 "public_get_product":
 { Args: { "p_shop_id": string,"p_slug": string }; Returns: {
               "base_price_da": number,"brand_name": string,"category_name_fr": string,"compare_at_price_da": number,"condition": Database["public"]['Enums']["product_condition"],"description_ar": string,"description_fr": string,"id": string,"name": string,"slug": string,"specs": Json,"warranty_months": number
+            }[]
+                           },
+"public_get_repair_by_token":
+{ Args: { "p_token": string }; Returns: {
+              "created_at": string,"device_brand": string,"device_model": string,"issue_description": string,"quote_da": number,"requested_date": string,"status": Database["public"]['Enums']["repair_status"]
             }[]
                            },
 "public_get_shop":
@@ -852,14 +862,27 @@ isOneToOne: false
               "brand_name": string,"category_name_fr": string,"category_slug": string,"compare_at_price_da": number,"condition": Database["public"]['Enums']["product_condition"],"description_ar": string,"description_fr": string,"display_price_da": number,"id": string,"image_url": string,"in_stock": boolean,"is_featured": boolean,"name": string,"slug": string
             }[]
                            },
+"public_list_repair_status_history":
+{ Args: { "p_token": string }; Returns: {
+              "created_at": string,"status": Database["public"]['Enums']["repair_status"]
+            }[]
+                           },
 "record_subscription_payment":
 { Args: { "p_amount_da"?: number,"p_note"?: string,"p_paid_until": string,"p_shop_id": string }; Returns: undefined
                            },
 "set_shop_status":
 { Args: { "p_shop_id": string,"p_status": Database["public"]['Enums']["shop_status"] }; Returns: undefined
                            },
+"shop_add_repair_part":
+{ Args: { "p_name": string,"p_quantity": number,"p_repair_ticket_id": string,"p_unit_cost_da": number,"p_variant_id"?: string }; Returns: string
+                           },
 "shop_create_counter_sale":
 { Args: { "p_customer_name": string,"p_customer_phone": string,"p_discount_da": number,"p_items": Json,"p_shop_id": string }; Returns: string
+                           },
+"shop_list_technicians":
+{ Args: { "p_shop_id": string }; Returns: {
+              "email": string,"user_id": string
+            }[]
                            },
 "shop_role":
 { Args: { "p_shop_id": string }; Returns: Database["public"]['Enums']["shop_member_role"]

@@ -101,5 +101,12 @@
 - [x] `TradeInsPanel`/`TradeInDetail` (espace magasin) : liste filtrable par statut, détail avec photos (URLs signées, le bucket n'étant pas public), réponse avec estimation (montant + validité) et changement de statut, lien WhatsApp
 - [x] `npm run check` vert (16/16 tests unitaires, build) ; 404 revérifié sur les deux nouvelles routes
 
+## Phase 11 — Réparations (terminée)
+- [x] `0012_repairs.sql` : colonne `repair_tickets.requested_date` ajoutée ; RPC publiques `public_create_repair_request()` (téléphone algérien validé, max 3 demandes actives par téléphone+magasin) et `public_get_repair_by_token()`/`public_list_repair_status_history()` ; trigger `repair_tickets_log_status_history` (même mécanisme que les commandes) ; RPC `shop_add_repair_part()` (décrément de stock gardé si pièce sourcée du stock du magasin, même garde anti-survente que les ventes au comptoir) ; RPC `shop_list_technicians()` (palliatif minimal : `shop_members` n'a pas de nom, `auth.users` n'est pas exposé via PostgREST, donc une fonction `SECURITY DEFINER` dédiée pour peupler le menu déroulant d'assignation) — appliquée en production
+- [x] pgTAP : soumission valide, téléphone rejeté, limite de demandes actives, suivi par jeton, historique de statut journalisé automatiquement pour un technicien (`is_shop_member`, pas `is_shop_staff`), ajout de pièce avec décrément de stock, pièce rejetée si stock insuffisant — 86/86 verts
+- [x] `/s/:slug/reparation` : formulaire public léger (appareil, panne, date souhaitée) ; `/s/:slug/reparation/:token` : suivi (statut, devis, historique)
+- [x] `RepairsPanel`/`RepairDetail` (espace magasin) : liste filtrable, fiche complète (IMEI, état de verrouillage — jamais le code lui-même —, accessoires laissés, état à la réception, diagnostic, devis, acompte espèces, technicien assigné via menu déroulant), pièces utilisées (recherche dans le stock du magasin ou saisie libre), lien WhatsApp « Votre appareil est prêt », étiquette imprimable avec QR code de suivi (`RepairLabel`, nouvelle dépendance `qrcode` — seule exception à la règle "sans dépendance" du projet, un encodeur QR correct n'étant pas raisonnable à réécrire à la main)
+- [x] `npm run check` vert (16/16 tests unitaires, build) ; 404 revérifié sur `/s/:slug/reparation`
+
 ## Prochaine étape
-Phase 11 : réparations (fiches, statuts, étiquettes QR, suivi public, pièces).
+Phase 12 : statistiques, clôture de caisse, paramètres, pages légales. L'utilisateur a donné son accord pour enchaîner directement les Phases 12, 13 et 14 sans attendre de confirmation entre chacune.

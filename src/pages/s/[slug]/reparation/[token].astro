@@ -1,0 +1,33 @@
+---
+import '../../../../styles/global.css'
+import { supabase } from '../../../../lib/supabase/client'
+import { dirFor, type Locale } from '../../../../lib/i18n'
+import RepairTracking from '../../../../components/storefront/RepairTracking'
+
+const { slug, token } = Astro.params
+
+const { data: shops } = await supabase.rpc('public_get_shop', { p_slug: slug ?? '' })
+const shop = shops?.[0]
+if (!shop) {
+  return new Response('Magasin introuvable', { status: 404 })
+}
+
+const locale = shop.default_locale as Locale
+const dir = dirFor(locale)
+---
+
+<html lang={locale} dir={dir}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="robots" content="noindex" />
+		<title>Suivi de ma réparation — {shop.name}</title>
+	</head>
+	<body class="min-h-screen bg-slate-50 text-slate-900">
+		<a href={`/s/${shop.slug}`} class="block px-4 py-3 text-sm text-slate-500">← {shop.name}</a>
+		<main class="mx-auto max-w-md px-4 pb-10">
+			<h1 class="mb-4 text-xl font-bold">Suivi de ma réparation</h1>
+			<RepairTracking client:load token={token ?? ''} />
+		</main>
+	</body>
+</html>
