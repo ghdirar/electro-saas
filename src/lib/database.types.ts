@@ -725,6 +725,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"warranty_check_attempts": {
+                  Row: {
+                    "created_at": string,"id": string,"phone": string,"shop_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"phone": string,"shop_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"phone"?: string,"shop_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "warranty_check_attempts_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -749,6 +769,11 @@ isOneToOne: false
 "my_shop_memberships":
 { Args: Record<PropertyKey, never>; Returns: {
               "role": Database["public"]['Enums']["shop_member_role"],"shop_id": string,"shop_name": string,"shop_slug": string
+            }[]
+                           },
+"public_check_warranty":
+{ Args: { "p_imei_or_serial": string,"p_phone": string,"p_shop_id": string }; Returns: {
+              "duration_months": number,"ends_at": string,"found": boolean
             }[]
                            },
 "public_count_available_units":

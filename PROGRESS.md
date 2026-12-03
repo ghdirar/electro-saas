@@ -88,6 +88,11 @@
 - [x] Nouvel onglet "Comptoir" dans `ShopDashboard`
 - [x] `npm run check` vert (13/13 tests unitaires, build) ; redirection `/admin` → `/admin/login` revérifiée dans le navigateur
 - [x] Migration `0009_counter_sales.sql` appliquée en production (`supabase db push --remote`)
+- [x] **Oubli corrigé** : le cahier des charges rattache la "vérification publique" de garantie à la Phase 9 — ajouté via `0010_warranty_check.sql` : RPC publique `public_check_warranty()` (IMEI/série + téléphone → date de fin uniquement, jamais d'autre donnée), anti-spam par limite de tentatives (5 / 10 min / téléphone+magasin, table `warranty_check_attempts` sans aucune policy RLS — seule la RPC y touche), `shop_create_counter_sale()` étendu pour accepter un numéro de série saisi manuellement sur un article neuf (pas seulement les unités occasion, qui ont déjà leur IMEI)
+- [x] `/s/:slug/garantie` : formulaire public (IMEI/série + téléphone, honeypot anti-bot) → affiche uniquement "garantie valide, X mois, jusqu'au DATE" ou "aucune garantie trouvée"
+- [x] pgTAP : correspondance exacte, téléphone/IMEI erronés rejetés, 6ᵉ tentative bloquée, numéro de série saisi manuellement sur un article neuf vérifiable — 68/68 verts
+- [x] `npm run check` vert ; 404 revérifié dans le navigateur sur `/s/:slug/garantie`
+- [x] `0010_warranty_check.sql` appliquée en production
 
 ## Prochaine étape
 Phase 10 : reprises (trade-ins).

@@ -30,6 +30,7 @@ type SaleLine = {
   quantity: number
   maxQuantity: number
   warrantyMonths: number
+  serial: string
 }
 
 type CounterSale = Database['public']['Tables']['counter_sales']['Row'] & {
@@ -111,6 +112,7 @@ export default function CounterSalePanel({ shopId }: { shopId: string }) {
         quantity: 1,
         maxQuantity: variant.stock_quantity,
         warrantyMonths: product.warranty_months,
+        serial: '',
       },
     ])
     setSearch('')
@@ -130,6 +132,7 @@ export default function CounterSalePanel({ shopId }: { shopId: string }) {
         quantity: 1,
         maxQuantity: 1,
         warrantyMonths: product.warranty_months,
+        serial: '',
       },
     ])
     setSearch('')
@@ -137,6 +140,10 @@ export default function CounterSalePanel({ shopId }: { shopId: string }) {
 
   function updateQuantity(key: string, quantity: number) {
     setLines((prev) => prev.map((l) => (l.key === key ? { ...l, quantity: Math.max(1, Math.min(quantity, l.maxQuantity)) } : l)))
+  }
+
+  function updateSerial(key: string, serial: string) {
+    setLines((prev) => prev.map((l) => (l.key === key ? { ...l, serial } : l)))
   }
 
   function removeLine(key: string) {
@@ -162,6 +169,7 @@ export default function CounterSalePanel({ shopId }: { shopId: string }) {
         variant_id: l.variantId,
         product_unit_id: l.productUnitId,
         quantity: l.quantity,
+        serial: l.serial,
       })),
     })
     setSaving(false)
@@ -296,7 +304,17 @@ export default function CounterSalePanel({ shopId }: { shopId: string }) {
         <tbody>
           {lines.map((l) => (
             <tr key={l.key} className="border-b border-slate-100">
-              <td className="py-2">{l.name}</td>
+              <td className="py-2">
+                {l.name}
+                {l.variantId && l.warrantyMonths > 0 && (
+                  <input
+                    value={l.serial}
+                    onChange={(e) => updateSerial(l.key, e.target.value)}
+                    placeholder="N° de série (optionnel, pour la garantie)"
+                    className="mt-1 block w-full rounded-md border border-slate-300 px-2 py-1 text-xs"
+                  />
+                )}
+              </td>
               <td>{l.unitPriceDa} DA</td>
               <td>
                 {l.productUnitId ? (
