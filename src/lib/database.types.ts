@@ -820,6 +820,9 @@ isOneToOne: false
 "set_shop_status":
 { Args: { "p_shop_id": string,"p_status": Database["public"]['Enums']["shop_status"] }; Returns: undefined
                            },
+"shop_create_counter_sale":
+{ Args: { "p_customer_name": string,"p_customer_phone": string,"p_discount_da": number,"p_items": Json,"p_shop_id": string }; Returns: string
+                           },
 "shop_role":
 { Args: { "p_shop_id": string }; Returns: Database["public"]['Enums']["shop_member_role"]
                            },

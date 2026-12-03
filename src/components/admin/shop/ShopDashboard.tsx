@@ -3,8 +3,9 @@ import type { ShopMembership } from '../../../lib/supabase/useSession'
 import CategoriesPanel from './CategoriesPanel'
 import ProductsPanel from './ProductsPanel'
 import OrdersPanel from './OrdersPanel'
+import CounterSalePanel from './CounterSalePanel'
 
-const TABS = ['produits', 'categories', 'commandes'] as const
+const TABS = ['produits', 'categories', 'commandes', 'comptoir'] as const
 type Tab = (typeof TABS)[number]
 
 export default function ShopDashboard({ memberships }: { memberships: ShopMembership[] }) {
@@ -50,11 +51,18 @@ export default function ShopDashboard({ memberships }: { memberships: ShopMember
         >
           Commandes
         </button>
+        <button
+          onClick={() => setTab('comptoir')}
+          className={tab === 'comptoir' ? 'border-b-2 border-blue-600 pb-2 font-medium' : 'pb-2 text-slate-500'}
+        >
+          Comptoir
+        </button>
       </nav>
 
       {tab === 'produits' && <ProductsPanel shopId={shopId} />}
       {tab === 'categories' && <CategoriesPanel shopId={shopId} />}
       {tab === 'commandes' && <OrdersPanel shopId={shopId} />}
+      {tab === 'comptoir' && <CounterSalePanel shopId={shopId} />}
 
       {role === 'technicien' && (
         <p className="mt-4 text-sm text-amber-600">
