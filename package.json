@@ -13,6 +13,7 @@
     "generate-types": "wrangler types",
     "typecheck": "astro check",
     "test": "vitest run",
+    "e2e": "playwright test",
     "check": "npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.2",
     "@vitest/ui": "^5.1.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
