@@ -97,6 +97,9 @@ const jsonLd = {
 					)}
 					<p class="text-sm font-medium">{p.name}</p>
 					<p class="text-sm text-slate-500">{p.display_price_da} DA</p>
+					{p.condition !== 'neuf' && p.condition_rating != null && (
+						<p class="text-xs text-slate-400">État : {p.condition_rating}/10</p>
+					)}
 					{!p.in_stock && <p class="text-xs text-red-600">Rupture de stock</p>}
 				</a>
 			))}

@@ -4,6 +4,7 @@ import type { Database } from '../../../lib/database.types'
 import ProductForm from './ProductForm'
 import VariantsEditor from './VariantsEditor'
 import UnitsEditor from './UnitsEditor'
+import ImagesEditor from './ImagesEditor'
 import { downloadCsv, importProductsCsv, productsToCsv } from './productCsv'
 
 type Product = Database['public']['Tables']['products']['Row']
@@ -16,6 +17,7 @@ type ProductWithRelations = Product & {
 
 export default function ProductsPanel({ shopId }: { shopId: string }) {
   const [products, setProducts] = useState<ProductWithRelations[]>([])
+  const [stockByProduct, setStockByProduct] = useState<Record<string, number>>({})
   const [categories, setCategories] = useState<Category[]>([])
   const [brands, setBrands] = useState<Brand[]>([])
   const [loading, setLoading] = useState(true)
@@ -36,10 +38,34 @@ export default function ProductsPanel({ shopId }: { shopId: string }) {
       supabase.from('brands').select('*').order('name'),
     ])
     if (productsResult.error) setError(productsResult.error.message)
-    setProducts(productsResult.data ?? [])
+    const fetchedProducts = productsResult.data ?? []
+    setProducts(fetchedProducts)
     setCategories(categoriesResult.data ?? [])
     setBrands(brandsResult.data ?? [])
+    await refreshStock(fetchedProducts)
     setLoading(false)
+  }
+
+  /** Remaining stock per product: sum of variant quantities for new/reconditioned
+   * items, count of available units (by IMEI/serial) for occasion items. */
+  async function refreshStock(productsList: ProductWithRelations[]) {
+    const productIds = productsList.map((p) => p.id)
+    if (productIds.length === 0) {
+      setStockByProduct({})
+      return
+    }
+    const [variantsResult, unitsResult] = await Promise.all([
+      supabase.from('product_variants').select('product_id, stock_quantity').in('product_id', productIds),
+      supabase.from('product_units').select('product_id').in('product_id', productIds).eq('status', 'en_stock'),
+    ])
+    const stock: Record<string, number> = {}
+    for (const v of variantsResult.data ?? []) {
+      stock[v.product_id] = (stock[v.product_id] ?? 0) + v.stock_quantity
+    }
+    for (const u of unitsResult.data ?? []) {
+      stock[u.product_id] = (stock[u.product_id] ?? 0) + 1
+    }
+    setStockByProduct(stock)
   }
 
   useEffect(() => {
@@ -89,7 +115,14 @@ export default function ProductsPanel({ shopId }: { shopId: string }) {
         {editing !== 'new' && product?.condition === 'occasion' && (
           <UnitsEditor shopId={shopId} productId={product!.id} />
         )}
-        <button onClick={() => setEditing(null)} className="mt-3 text-sm text-slate-500 underline">
+        {editing !== 'new' && <ImagesEditor productId={product!.id} />}
+        <button
+          onClick={() => {
+            setEditing(null)
+            refresh()
+          }}
+          className="mt-3 text-sm text-slate-500 underline"
+        >
           ← Retour à la liste
         </button>
       </div>
@@ -124,6 +157,7 @@ export default function ProductsPanel({ shopId }: { shopId: string }) {
             <th>Catégorie</th>
             <th>Marque</th>
             <th>Prix</th>
+            <th>Stock</th>
             <th>Statut</th>
             <th></th>
           </tr>
@@ -135,6 +169,9 @@ export default function ProductsPanel({ shopId }: { shopId: string }) {
               <td>{p.categories?.name_fr ?? '—'}</td>
               <td>{p.brands?.name ?? '—'}</td>
               <td>{p.base_price_da} DA</td>
+              <td className={(stockByProduct[p.id] ?? 0) === 0 ? 'text-red-600' : undefined}>
+                {stockByProduct[p.id] ?? 0}
+              </td>
               <td>{p.is_published ? 'Publié' : 'Brouillon'}</td>
               <td className="space-x-2">
                 <button onClick={() => setEditing(p)} className="text-sm text-blue-600 underline">
@@ -148,7 +185,7 @@ export default function ProductsPanel({ shopId }: { shopId: string }) {
           ))}
           {!loading && products.length === 0 && (
             <tr>
-              <td colSpan={6} className="py-4 text-center text-slate-400">
+              <td colSpan={7} className="py-4 text-center text-slate-400">
                 Aucun produit pour l'instant.
               </td>
             </tr>

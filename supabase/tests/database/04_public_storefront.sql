@@ -4,7 +4,7 @@
 -- fixtures (shop-a active with one published product).
 begin;
 
-select plan(6);
+select plan(8);
 
 set local role anon;
 
@@ -25,6 +25,29 @@ select is(
     )
   )::int, 1,
   'the published product is visible to an anonymous visitor'
+);
+
+reset role;
+
+select throws_ok(
+  $$ update public.products set condition_rating = 11
+     where id = '00000000-0000-0000-0000-00000a0d0001' $$,
+  '23514',
+  null,
+  'a condition_rating outside 1-10 is rejected by the check constraint'
+);
+
+update public.products set condition_rating = 8
+  where id = '00000000-0000-0000-0000-00000a0d0001';
+
+set local role anon;
+
+select is(
+  (select condition_rating::int from public.public_get_product(
+    '00000000-0000-0000-0000-0000000a0001'::uuid, 'produit-a'
+  )),
+  8,
+  'public_get_product exposes the product condition_rating'
 );
 
 reset role;

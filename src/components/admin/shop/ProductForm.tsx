@@ -34,6 +34,7 @@ export default function ProductForm({
     category_id: product?.category_id ?? categories[0]?.id ?? '',
     brand_id: product?.brand_id ?? '',
     condition: product?.condition ?? ('neuf' as Condition),
+    condition_rating: product?.condition_rating?.toString() ?? '',
     base_price_da: product?.base_price_da ?? 0,
     warranty_months: product?.warranty_months ?? 0,
     description_fr: product?.description_fr ?? '',
@@ -54,6 +55,7 @@ export default function ProductForm({
       category_id: form.category_id,
       brand_id: form.brand_id || null,
       condition: form.condition,
+      condition_rating: form.condition_rating === '' ? null : Number(form.condition_rating),
       base_price_da: form.base_price_da,
       warranty_months: form.warranty_months,
       description_fr: form.description_fr || null,
@@ -125,6 +127,15 @@ export default function ProductForm({
           </option>
         ))}
       </select>
+      <input
+        type="number"
+        min={1}
+        max={10}
+        placeholder="Note d'état /10 (occasion/reconditionné)"
+        value={form.condition_rating}
+        onChange={(e) => setForm({ ...form, condition_rating: e.target.value })}
+        className="rounded-md border border-slate-300 px-3 py-2 text-sm"
+      />
       <input
         required
         type="number"

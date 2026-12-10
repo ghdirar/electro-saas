@@ -347,14 +347,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "base_price_da": number,"brand_id": string | null,"category_id": string,"compare_at_price_da": number | null,"condition": Database["public"]['Enums']["product_condition"],"created_at": string,"description_ar": string | null,"description_fr": string | null,"id": string,"is_featured": boolean,"is_published": boolean,"name": string,"shop_id": string,"slug": string,"sort_order": number,"specs": NonNullable<Json>,"updated_at": string,"view_count": number,"warranty_months": number
+                    "base_price_da": number,"brand_id": string | null,"category_id": string,"compare_at_price_da": number | null,"condition": Database["public"]['Enums']["product_condition"],"condition_rating": number | null,"created_at": string,"description_ar": string | null,"description_fr": string | null,"id": string,"is_featured": boolean,"is_published": boolean,"name": string,"shop_id": string,"slug": string,"sort_order": number,"specs": NonNullable<Json>,"updated_at": string,"view_count": number,"warranty_months": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "base_price_da": number,"brand_id"?: string | null,"category_id": string,"compare_at_price_da"?: number | null,"condition"?: Database["public"]['Enums']["product_condition"],"created_at"?: string,"description_ar"?: string | null,"description_fr"?: string | null,"id"?: string,"is_featured"?: boolean,"is_published"?: boolean,"name": string,"shop_id": string,"slug": string,"sort_order"?: number,"specs"?: NonNullable<Json>,"updated_at"?: string,"view_count"?: number,"warranty_months"?: number
+                    "base_price_da": number,"brand_id"?: string | null,"category_id": string,"compare_at_price_da"?: number | null,"condition"?: Database["public"]['Enums']["product_condition"],"condition_rating"?: number | null,"created_at"?: string,"description_ar"?: string | null,"description_fr"?: string | null,"id"?: string,"is_featured"?: boolean,"is_published"?: boolean,"name": string,"shop_id": string,"slug": string,"sort_order"?: number,"specs"?: NonNullable<Json>,"updated_at"?: string,"view_count"?: number,"warranty_months"?: number
                   }
                   Update: {
-                    "base_price_da"?: number,"brand_id"?: string | null,"category_id"?: string,"compare_at_price_da"?: number | null,"condition"?: Database["public"]['Enums']["product_condition"],"created_at"?: string,"description_ar"?: string | null,"description_fr"?: string | null,"id"?: string,"is_featured"?: boolean,"is_published"?: boolean,"name"?: string,"shop_id"?: string,"slug"?: string,"sort_order"?: number,"specs"?: NonNullable<Json>,"updated_at"?: string,"view_count"?: number,"warranty_months"?: number
+                    "base_price_da"?: number,"brand_id"?: string | null,"category_id"?: string,"compare_at_price_da"?: number | null,"condition"?: Database["public"]['Enums']["product_condition"],"condition_rating"?: number | null,"created_at"?: string,"description_ar"?: string | null,"description_fr"?: string | null,"id"?: string,"is_featured"?: boolean,"is_published"?: boolean,"name"?: string,"shop_id"?: string,"slug"?: string,"sort_order"?: number,"specs"?: NonNullable<Json>,"updated_at"?: string,"view_count"?: number,"warranty_months"?: number
                   }
                   Relationships: [
                     {
@@ -809,7 +809,7 @@ isOneToOne: false
                            },
 "public_get_product":
 { Args: { "p_shop_id": string,"p_slug": string }; Returns: {
-              "base_price_da": number,"brand_name": string,"category_name_fr": string,"compare_at_price_da": number,"condition": Database["public"]['Enums']["product_condition"],"description_ar": string,"description_fr": string,"id": string,"name": string,"slug": string,"specs": Json,"warranty_months": number
+              "base_price_da": number,"brand_name": string,"category_name_fr": string,"compare_at_price_da": number,"condition": Database["public"]['Enums']["product_condition"],"condition_rating": number,"description_ar": string,"description_fr": string,"id": string,"name": string,"slug": string,"specs": Json,"warranty_months": number
             }[]
                            },
 "public_get_repair_by_token":
@@ -864,7 +864,7 @@ isOneToOne: false
                            },
 "public_list_products":
 { Args: { "p_category_slug"?: string,"p_search"?: string,"p_shop_id": string }; Returns: {
-              "brand_name": string,"category_name_fr": string,"category_slug": string,"compare_at_price_da": number,"condition": Database["public"]['Enums']["product_condition"],"description_ar": string,"description_fr": string,"display_price_da": number,"id": string,"image_url": string,"in_stock": boolean,"is_featured": boolean,"name": string,"slug": string
+              "brand_name": string,"category_name_fr": string,"category_slug": string,"compare_at_price_da": number,"condition": Database["public"]['Enums']["product_condition"],"condition_rating": number,"description_ar": string,"description_fr": string,"display_price_da": number,"id": string,"image_url": string,"in_stock": boolean,"is_featured": boolean,"name": string,"slug": string
             }[]
                            },
 "public_list_repair_status_history":
@@ -926,9 +926,6 @@ isOneToOne: false
 { Args: { "p_from": string,"p_limit"?: number,"p_shop_id": string,"p_to": string }; Returns: {
               "name": string,"product_id": string,"revenue_da": number,"sold_qty": number,"view_count": number
             }[]
-                           },
-"test_as":
-{ Args: { "p_user_id": string }; Returns: undefined
                            }
           }
           Enums: {

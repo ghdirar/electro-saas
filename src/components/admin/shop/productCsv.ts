@@ -12,6 +12,7 @@ const CSV_HEADERS = [
   'category_slug',
   'brand_slug',
   'condition',
+  'condition_rating',
   'base_price_da',
   'warranty_months',
   'is_published',
@@ -28,6 +29,7 @@ export function productsToCsv(
       category_slug: p.categories?.slug ?? '',
       brand_slug: p.brands?.slug ?? '',
       condition: p.condition,
+      condition_rating: p.condition_rating ?? '',
       base_price_da: p.base_price_da,
       warranty_months: p.warranty_months,
       is_published: p.is_published,
@@ -50,7 +52,7 @@ export function downloadCsv(filename: string, csv: string) {
 
 export type ImportResult = { imported: number; errors: string[] }
 
-/** Upserts rows from a product CSV (slug/name/category_slug/brand_slug/condition/base_price_da/warranty_months/is_published). */
+/** Upserts rows from a product CSV (slug/name/category_slug/brand_slug/condition/condition_rating/base_price_da/warranty_months/is_published). */
 export async function importProductsCsv(
   shopId: string,
   csvText: string,
@@ -82,6 +84,7 @@ export async function importProductsCsv(
       category_id: categoryId,
       brand_id: brandBySlug.get(record.brand_slug) ?? null,
       condition: (record.condition || 'neuf') as Database['public']['Enums']['product_condition'],
+      condition_rating: record.condition_rating ? Number(record.condition_rating) : null,
       base_price_da: Number(record.base_price_da) || 0,
       warranty_months: Number(record.warranty_months) || 0,
       is_published: record.is_published === 'true',
